@@ -255,7 +255,7 @@
           .then(function (res) { if (!res.ok) { var er = new Error(res.error || "Server error"); er.fromServer = true; throw er; } return res; })
       : Promise.resolve({ ok: true, demo: true });
 
-    send.then(function (res) { submitted = true; showConfirmation(data, res); })
+    send.then(function (res) { submitted = true; afterSubmit(data, res); })
       .catch(function (err) {
         submitBtn.disabled = false; submitBtn.textContent = "Submit Registration"; backBtn.disabled = false;
         errBox.textContent = err.fromServer
@@ -265,9 +265,61 @@
       });
   });
 
+  var awaitingPayment = false;
   window.addEventListener("beforeunload", function (e) {
-    if (dirty && !submitted) { e.preventDefault(); e.returnValue = ""; }
+    if ((dirty && !submitted) || awaitingPayment) { e.preventDefault(); e.returnValue = ""; }
   });
+
+  /* Online payers see a "pay now" screen first; the confirmation appears after they
+     click through to PayPal (or Venmo/card) and come back to this tab. */
+  function afterSubmit(d, res) {
+    form.style.display = "none";
+    document.getElementById("progress").style.display = "none";
+    if (d.payMethod === "Mail-in check") return showConfirmation(d, res);
+
+    var camper = d.camperFirst + " " + d.camperLast;
+    var memo = "Volleyball Camp - " + camper + " (" + d.regId + ")";
+    var m = d.payMethod, href = "", label = "", cls = "", site = "";
+    if (m === "PayPal") { href = C.paypalLink; label = "Pay $" + C.onlineCost + " with PayPal"; cls = "paypal"; site = "PayPal"; }
+    if (m === "Venmo") { href = "https://venmo.com/" + encodeURIComponent(C.venmoUsername) + "?txn=pay&amount=" + C.onlineCost + "&note=" + encodeURIComponent(memo); label = "Pay $" + C.onlineCost + " with Venmo"; cls = "venmo"; site = "Venmo"; }
+    if (m === "Card / Apple Pay") { href = C.cardLink; label = "Pay $" + C.onlineCost + " by card or Apple Pay"; cls = "card"; site = "the payment page"; }
+
+    document.getElementById("payStepTitle").textContent = "Pay $" + C.onlineCost + " to finish registering";
+    document.getElementById("payStepMsg").innerHTML = "We've received <strong>" + esc(camper) + "</strong>'s registration. " +
+      "To finish, pay the <strong>$" + C.onlineCost + "</strong> camp fee" + (site === "PayPal" ? " with PayPal or a debit/credit card" : "") + "." +
+      (res.demo ? '<br><em style="color:#a50f16">Preview mode: no Google Sheet is connected yet, so this registration was not saved.</em>' : "");
+    document.getElementById("payStepHint").textContent = (site === "the payment page" ? "The payment page" : site) +
+      " opens in a new tab. When you've finished paying, come back to this tab to see your confirmation.";
+    document.getElementById("payStepHelp").textContent = "Having trouble paying? Contact the camp director" + (C.contactEmail ? " at " + C.contactEmail : "") + " and mention registration ID " + d.regId + ".";
+
+    var a = document.createElement("a");
+    a.className = "pay-btn " + cls; a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = label;
+    var holder = document.getElementById("payStepBtn"); holder.innerHTML = ""; holder.appendChild(a);
+
+    var clickedAt = 0, done = false;
+    awaitingPayment = true;
+    function finish() {
+      if (done) return; done = true; awaitingPayment = false;
+      document.removeEventListener("visibilitychange", onBack); window.removeEventListener("focus", onBack);
+      document.getElementById("payStep").classList.remove("show");
+      showConfirmation(d, res);
+    }
+    function onBack() {
+      if (clickedAt && document.visibilityState === "visible" && Date.now() - clickedAt > 2500) finish();
+    }
+    a.addEventListener("click", function () {
+      clickedAt = Date.now(); awaitingPayment = false;
+      document.getElementById("payReturn").classList.add("show");
+    });
+    document.addEventListener("visibilitychange", onBack);
+    window.addEventListener("focus", onBack);
+    document.getElementById("paidBtn").addEventListener("click", finish);
+
+    var ps = document.getElementById("payStep");
+    ps.classList.add("show");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    ps.focus({ preventScroll: true });
+  }
 
   function showConfirmation(d, res) {
     form.style.display = "none";
@@ -292,13 +344,14 @@
       if (m === "PayPal") btn = '<a class="pay-btn paypal" target="_blank" rel="noopener noreferrer" href="' + esc(C.paypalLink) + '">Pay $' + C.onlineCost + " with PayPal</a>";
       if (m === "Venmo") btn = '<a class="pay-btn venmo" target="_blank" rel="noopener noreferrer" href="https://venmo.com/' + encodeURIComponent(C.venmoUsername) + "?txn=pay&amount=" + C.onlineCost + "&note=" + encodeURIComponent(memo) + '">Pay $' + C.onlineCost + " with Venmo</a>";
       if (m === "Card / Apple Pay") btn = '<a class="pay-btn card" target="_blank" rel="noopener noreferrer" href="' + esc(C.cardLink) + '">Pay $' + C.onlineCost + " by card or Apple Pay</a>";
-      pay.innerHTML = "<p><strong>Next step: finish your $" + C.onlineCost + " payment.</strong> Please put <em>" + esc(camper) + "</em> in the payment note.</p>" +
-        '<div class="pay-buttons">' + btn + "</div>" +
-        '<p class="muted" style="font-size:.9rem">Rather pay by check? It\'s $' + C.cost + ". Mail it to " + C.checkMailTo.map(esc).join(", ") + ". It must arrive by " + esc(dueStr) + ".</p>";
+      pay.innerHTML = '<div class="check-box" style="text-align:left;max-width:520px;margin:1rem auto;background:var(--ok-soft);border-color:#bfe3ca">' +
+        "<strong>Thank you for paying online.</strong> " + (m === "PayPal" ? "PayPal will email you a receipt. " : "") +
+        "If your payment didn't go through, you can still pay here:" +
+        '<div class="pay-buttons" style="justify-content:flex-start;margin:.7rem 0 0">' + btn + "</div></div>";
     }
 
     var rows = [["Camper", camper], ["Grade entering", d.grade], ["T-shirt size", d.shirtSize + (shirtEligible ? " (free shirt)" : "")],
-      ["Parent", d.p1Name], ["Emergency contact", d.ec1Name + " · " + d.ec1Phone], ["Payment", m], ["Waiver signed", d.sigName + " · " + d.sigDate]];
+      ["Parent", d.p1Name], ["Emergency contact", d.ec1Name + " · " + d.ec1Phone], ["Payment", m === "Mail-in check" ? "Check, $" + C.cost : m + ", $" + C.onlineCost], ["Waiver signed", d.sigName + " · " + d.sigDate]];
     document.getElementById("confirmTable").innerHTML = rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + esc(r[1]) + "</td></tr>"; }).join("");
     var c = document.getElementById("confirm");
     c.classList.add("show");

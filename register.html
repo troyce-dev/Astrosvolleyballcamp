@@ -235,6 +235,20 @@
       <div class="secure-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Encrypted connection · Sent privately to the camp director</div>
     </form>
 
+    <!-- ONLINE PAYMENT STEP (shown before the confirmation for PayPal/online payers) -->
+    <div class="card confirm pay-step" id="payStep" tabindex="-1">
+      <span class="step-badge">Last step</span>
+      <h2 id="payStepTitle">Pay to finish registering</h2>
+      <p id="payStepMsg"></p>
+      <div class="pay-buttons" id="payStepBtn"></div>
+      <p class="muted" id="payStepHint" style="font-size:.92rem">PayPal opens in a new tab. When you've finished paying, come back to this tab to see your confirmation.</p>
+      <div class="pay-return" id="payReturn">
+        <p><strong>Finished paying?</strong> If your confirmation didn't appear by itself, click below.</p>
+        <button type="button" class="btn btn-red" id="paidBtn">I've finished paying</button>
+      </div>
+      <p class="muted" id="payStepHelp" style="font-size:.85rem;margin-top:1.2rem"></p>
+    </div>
+
     <!-- CONFIRMATION -->
     <div class="card confirm" id="confirm" tabindex="-1">
       <svg class="big-check" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#17803d"/><path d="M24 43 l12 12 l24 -26" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>

@@ -325,3 +325,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--r
 .inelig.show { display: block; }
 .camper-fields { display: none; }
 .camper-fields.show { display: block; animation: fade .25s ease; }
+
+/* Online payment step */
+.pay-step .step-badge { display: inline-block; background: #fff4d6; color: #8a5a00; border: 1px solid #f0d692; font-weight: 700; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; padding: .3rem .8rem; border-radius: 999px; margin-bottom: .9rem; }
+.pay-step .pay-btn { font-size: 1.15rem; padding: 1.05rem 2rem; }
+.pay-return { display: none; margin: 1.2rem auto 0; max-width: 480px; background: var(--bg); border-radius: 12px; padding: 1.1rem 1.2rem; }
+.pay-return.show { display: block; }
+.pay-return p { margin-bottom: .7rem; }
