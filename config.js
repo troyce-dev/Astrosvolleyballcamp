@@ -9,7 +9,7 @@ window.CAMP = {
   time: "5:00 – 8:00 pm",
   location: "Pinkerton Academy Fieldhouse",
   locationAddress: "5 Pinkerton St., Derry, NH 03038",
-  grades: "Girls entering grades 6–10",
+  grades: "Girls entering grades 6–9",
   cost: 75,                                // dollars
   director: "Todd Royce",
   contactEmail: "",                        // <-- EDIT: email shown to parents for questions (optional)

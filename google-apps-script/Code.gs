@@ -159,7 +159,7 @@ function validate_(d) {
   for (var i = 0; i < REQUIRED.length; i++) if (!d[REQUIRED[i]]) return 'Missing required field: ' + REQUIRED[i];
   if (d.planPinkerton !== 'Yes') return 'This camp is only for students planning to attend Pinkerton Academy';
   if (PAY_METHODS.indexOf(d.payMethod) < 0) return 'Invalid payment method';
-  if (['6', '7', '8', '9', '10'].indexOf(d.grade) < 0) return 'Invalid grade';
+  if (['6', '7', '8', '9'].indexOf(d.grade) < 0) return 'Invalid grade';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.p1Email)) return 'Invalid email';
   ['hasAllergies', 'hasMeds', 'hasConditions', 'hasInjuries'].forEach(function (k) { if (d[k] !== 'Yes' && d[k] !== 'No') d[k] = 'Yes'; });
   if (d.agreeWaiver !== 'Yes' || d.agreeMedical !== 'Yes' || d.agreeAccurate !== 'Yes') return 'Waiver must be accepted';
