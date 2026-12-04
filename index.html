@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About | Astros Volleyball Camp</title>
+  <meta name="description" content="Astros Volleyball Camp at Pinkerton Academy — for girls entering grades 6–10. Run by Pinkerton coaches and varsity athletes.">
+  <link rel="icon" href="images/volleyball.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav">
+      <a class="logo" href="index.html"><img src="images/astros-logo.png" alt="Astros Volleyball"></a>
+      <ul>
+        <li><a class="link active" href="index.html">About</a></li>
+        <li><a class="link" href="register.html">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <span class="kicker"><span data-c="grades"></span></span>
+          <h1>Improve Your Game</h1>
+          <p class="lead"><span data-c="campName"></span> <span data-c="year"></span> at Pinkerton Academy — run by Pinkerton coaches and varsity athletes.</p>
+          <a class="btn btn-white" href="register.html">Register Now</a>
+          <a class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.5)" href="#details">Camp Details</a>
+        </div>
+        <img class="ball" src="images/volleyball.svg" alt="">
+      </div>
+      <svg class="hero-wave" viewBox="0 0 1440 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C 360 0 1080 0 1440 50 Z" fill="#f4f4f5"/></svg>
+    </section>
+
+    <div class="section" style="padding-top:0">
+      <div class="facts" id="details">
+        <div class="fact"><div class="label">When</div><div class="value" data-c="dates"></div><div class="sub" data-c="time"></div></div>
+        <div class="fact"><div class="label">Where</div><div class="value">Pinkerton Fieldhouse</div><div class="sub" data-c="locationAddress"></div></div>
+        <div class="fact"><div class="label">Cost</div><div class="value">$<span data-c="cost"></span></div><div class="sub">Pay online or by check</div></div>
+        <div class="fact"><div class="label">Who</div><div class="value" data-c="grades"></div><div class="sub">From Pinkerton sending towns</div></div>
+      </div>
+    </div>
+
+    <section class="section" style="padding-top:0">
+      <div class="two-col">
+        <div class="card">
+          <h2>About the Camp</h2>
+          <p>Volleyball is on the rise, and there has never been more excitement and opportunity for young athletes to learn this great game. Geared toward girls in Pinkerton sending towns entering the 6th through 10th grades, this camp teaches the basics needed to be a successful volleyball player.</p>
+          <p>The camp is run by <strong>Pinkerton Academy coaches and varsity athletes</strong>. Learn about the game of volleyball, develop your skills, and have fun with other players.</p>
+          <h3>What campers work on</h3>
+          <ul class="checklist">
+            <li>Passing, setting, and serving fundamentals</li>
+            <li>Hitting approach and blocking basics</li>
+            <li>Court positions, rotations, and game rules</li>
+            <li>Team drills and scrimmages with varsity players</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>What to bring</h3>
+          <ul class="checklist">
+            <li><strong>Your own water bottle</strong></li>
+            <li>Court or athletic sneakers</li>
+            <li>Comfortable athletic clothes</li>
+            <li>Knee pads (recommended)</li>
+            <li>Any medication your camper may need (inhaler, EpiPen, etc.)</li>
+          </ul>
+          <h3 style="margin-top:1.4rem">Registering</h3>
+          <p style="margin:0">Registration and the camp waiver are completed online. A parent or guardian signs the waiver electronically on the registration page.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="shirt-banner">
+        <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><path d="M22 6 L8 14 L2 28 L12 32 L14 26 L14 58 L50 58 L50 26 L52 32 L62 28 L56 14 L42 6 C40 12 36 14 32 14 C28 14 24 12 22 6 Z" fill="#e11b22" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>
+        <div>
+          <h3>Free camp t-shirt</h3>
+          <p>Register before <strong data-c="shirtDeadlinePretty"></strong> and your camper gets a free camp t-shirt. Pick her size on the registration form.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="card faq">
+        <h2>Frequently Asked Questions</h2>
+        <details><summary>How do I pay?</summary><p>After you submit the registration form you can pay online (the payment options are on the confirmation screen) or choose to mail a check. Mailed checks must be <strong>received within <span data-c="checkDays"></span> days</strong> of registering to hold your camper's spot.</p></details>
+        <details><summary>Where do I mail a check?</summary><p>Make checks payable to <strong data-c="checkPayableTo"></strong> and mail to: <span data-c="checkMailInline"></span>. Please write your camper's name on the memo line.</p></details>
+        <details><summary>Who is the camp for?</summary><p>Girls from Pinkerton sending towns entering grades 6–10 in the fall. All experience levels are welcome.</p></details>
+        <details><summary>Does every camper get a t-shirt?</summary><p>Campers registered before <span data-c="shirtDeadlinePretty"></span> get a free camp t-shirt in the size you choose on the form.</p></details>
+        <details><summary>What if my child has allergies or a medical condition?</summary><p>The registration form asks for allergies, medications, medical conditions, injuries, and emergency contacts. This goes straight to the camp director so coaches are prepared.</p></details>
+        <details><summary>Who do I contact with questions?</summary><p>Camp Director: <span data-c="director"></span><span data-c="contactEmailLink"></span>.</p></details>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="cta">
+        <h2>Ready to play?</h2>
+        <p>Registration takes about 5 minutes and includes the parent waiver and an electronic signature.</p>
+        <a class="btn btn-red" href="register.html">Register Your Camper</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <img src="images/astros-logo.png" alt="Astros">
+    <div><span data-c="campName"></span> · Pinkerton Academy · <span data-c="locationAddress"></span></div>
+  </footer>
+
+  <script src="common.js"></script>
+</body>
+</html>
