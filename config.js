@@ -10,7 +10,8 @@ window.CAMP = {
   location: "Pinkerton Academy Fieldhouse",
   locationAddress: "5 Pinkerton St., Derry, NH 03038",
   grades: "Girls entering grades 5–9",
-  cost: 75,                                // dollars
+  cost: 75,                                // dollars — price by check
+  onlineCost: 80,                          // dollars — price online (PayPal/Venmo/card). Must match your PayPal button price.
   director: "Todd Royce",
   contactEmail: "troyce@pinkertonacademy.org",                        // <-- EDIT: email shown to parents for questions (optional)
 

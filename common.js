@@ -3,6 +3,7 @@
   var C = window.CAMP || {};
   var d = new Date(C.shirtDeadline + "T00:00:00");
   C.shirtDeadlinePretty = isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  C.checkSavings = (C.onlineCost || 0) - (C.cost || 0);
   C.checkMailInline = (C.checkMailTo || []).join(", ");
   C.gradesLower = (C.grades || "").replace(/^Girls/, "girls");
 

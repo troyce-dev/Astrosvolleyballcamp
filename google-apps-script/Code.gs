@@ -12,7 +12,8 @@
 var SHEET_NAME = 'Registrations';
 var SIGNATURE_FOLDER = 'Volleyball Camp Signatures';
 var CAMP_NAME = 'Astros Volleyball Camp';
-var CAMP_COST = 75;
+var CAMP_COST = 75;           // price by check
+var ONLINE_COST = 80;         // price online (must match your PayPal button)
 var CHECK_DAYS = 14;
 var CHECK_PAYABLE_TO = 'Todd Royce';
 var CHECK_ADDRESS = 'Todd Royce, Pinkerton Academy, 5 Pinkerton St., Derry, NH 03038';
@@ -193,7 +194,7 @@ function sendEmails_(d) {
     var payLine = d.payMethod === 'Mail-in check'
       ? 'You chose to mail a check for $' + CAMP_COST + ', payable to ' + CHECK_PAYABLE_TO + '. Mail it to: ' + CHECK_ADDRESS +
         '.\nYour check must be RECEIVED by ' + dueStr + ' to hold your camper\'s spot.'
-      : 'You chose to pay by ' + d.payMethod + '. If you have not finished your $' + CAMP_COST + ' payment yet, please do so soon.';
+      : 'You chose to pay by ' + d.payMethod + '. If you have not finished your $' + ONLINE_COST + ' payment yet, please do so soon.';
     MailApp.sendEmail({
       to: d.p1Email,
       subject: CAMP_NAME + ': registration received for ' + camper,

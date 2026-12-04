@@ -44,10 +44,10 @@
 
   /* ---------- Payment options ---------- */
   var methods = [];
-  if (C.paypalLink) methods.push({ v: "PayPal", t: "PayPal or card", d: "PayPal, or debit/credit card through PayPal" });
-  if (C.venmoUsername) methods.push({ v: "Venmo", t: "Venmo", d: "Pay @" + C.venmoUsername });
-  if (C.cardLink) methods.push({ v: "Card / Apple Pay", t: "Card or Apple Pay", d: "Credit/debit card, Apple Pay or Google Pay" });
-  methods.push({ v: "Mail-in check", t: "Mail a check", d: "Must be received within " + C.checkDays + " days" });
+  if (C.paypalLink) methods.push({ v: "PayPal", t: "PayPal or card: $" + C.onlineCost, d: "PayPal, or debit/credit card through PayPal" });
+  if (C.venmoUsername) methods.push({ v: "Venmo", t: "Venmo: $" + C.onlineCost, d: "Pay @" + C.venmoUsername });
+  if (C.cardLink) methods.push({ v: "Card / Apple Pay", t: "Card or Apple Pay: $" + C.onlineCost, d: "Credit/debit card, Apple Pay or Google Pay" });
+  methods.push({ v: "Mail-in check", t: "Mail a check: $" + C.cost, d: "Must be received within " + C.checkDays + " days" });
   var payBox = document.getElementById("payOptions");
   methods.forEach(function (m) {
     var l = document.createElement("label");
@@ -289,12 +289,12 @@
         '<span class="due">Your check must be received by ' + esc(dueStr) + " to hold your spot.</span></div>";
     } else {
       var btn = "";
-      if (m === "PayPal") btn = '<a class="pay-btn paypal" target="_blank" rel="noopener noreferrer" href="' + esc(C.paypalLink) + '">Pay $' + C.cost + " with PayPal</a>";
-      if (m === "Venmo") btn = '<a class="pay-btn venmo" target="_blank" rel="noopener noreferrer" href="https://venmo.com/' + encodeURIComponent(C.venmoUsername) + "?txn=pay&amount=" + C.cost + "&note=" + encodeURIComponent(memo) + '">Pay $' + C.cost + " with Venmo</a>";
-      if (m === "Card / Apple Pay") btn = '<a class="pay-btn card" target="_blank" rel="noopener noreferrer" href="' + esc(C.cardLink) + '">Pay $' + C.cost + " by card or Apple Pay</a>";
-      pay.innerHTML = "<p><strong>Next step: finish your $" + C.cost + " payment.</strong> Please put <em>" + esc(camper) + "</em> in the payment note.</p>" +
+      if (m === "PayPal") btn = '<a class="pay-btn paypal" target="_blank" rel="noopener noreferrer" href="' + esc(C.paypalLink) + '">Pay $' + C.onlineCost + " with PayPal</a>";
+      if (m === "Venmo") btn = '<a class="pay-btn venmo" target="_blank" rel="noopener noreferrer" href="https://venmo.com/' + encodeURIComponent(C.venmoUsername) + "?txn=pay&amount=" + C.onlineCost + "&note=" + encodeURIComponent(memo) + '">Pay $' + C.onlineCost + " with Venmo</a>";
+      if (m === "Card / Apple Pay") btn = '<a class="pay-btn card" target="_blank" rel="noopener noreferrer" href="' + esc(C.cardLink) + '">Pay $' + C.onlineCost + " by card or Apple Pay</a>";
+      pay.innerHTML = "<p><strong>Next step: finish your $" + C.onlineCost + " payment.</strong> Please put <em>" + esc(camper) + "</em> in the payment note.</p>" +
         '<div class="pay-buttons">' + btn + "</div>" +
-        '<p class="muted" style="font-size:.9rem">Rather pay by check? Mail it to ' + C.checkMailTo.map(esc).join(", ") + ". It must arrive by " + esc(dueStr) + ".</p>";
+        '<p class="muted" style="font-size:.9rem">Rather pay by check? It\'s $' + C.cost + ". Mail it to " + C.checkMailTo.map(esc).join(", ") + ". It must arrive by " + esc(dueStr) + ".</p>";
     }
 
     var rows = [["Camper", camper], ["Grade entering", d.grade], ["T-shirt size", d.shirtSize + (shirtEligible ? " (free shirt)" : "")],

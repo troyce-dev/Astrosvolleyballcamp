@@ -34,7 +34,7 @@
           <h1>Improve<br><span>Your</span> Game</h1>
           <p class="lead">A summer volleyball camp for <strong data-c="gradesLower"></strong>, coached by Pinkerton Academy coaches and varsity athletes.</p>
           <div class="actions">
-            <a class="btn btn-light btn-lg" href="register.html"><span>Register Now — $<span data-c="cost"></span></span></a>
+            <a class="btn btn-light btn-lg" href="register.html">Register Now</a>
             <a class="btn btn-ghost btn-lg" href="#details">Camp Details</a>
           </div>
         </div>
@@ -58,7 +58,7 @@
         </div>
         <div class="fact">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6 15h3"/></svg></div>
-          <div><div class="label">Cost</div><div class="value">$<span data-c="cost"></span></div><div class="sub">Pay online or by check</div></div>
+          <div><div class="label">Cost</div><div class="value">$<span data-c="cost"></span> by check</div><div class="sub">$<span data-c="onlineCost"></span> online (PayPal or card)</div></div>
         </div>
       </div>
     </div>
@@ -103,7 +103,7 @@
       <div class="how">
         <div class="card"><h3>Fill out the form</h3><p>Camper info, parent contacts, emergency contacts and medical details. Short steps with Next and Back buttons guide you through.</p></div>
         <div class="card"><h3>Sign the waiver</h3><p>Read the camp waiver and sign with your finger or mouse right on the page.</p></div>
-        <div class="card"><h3>Pay $<span data-c="cost"></span></h3><p>Pay online, or mail a check. A mailed check must be received within <span data-c="checkDays"></span> days to hold your spot.</p></div>
+        <div class="card"><h3>Pay for camp</h3><p>$<span data-c="cost"></span> by mailed check, or $<span data-c="onlineCost"></span> online with PayPal or a card. A mailed check must be received within <span data-c="checkDays"></span> days to hold your spot.</p></div>
       </div>
       <p style="text-align:center;margin-top:2rem"><a class="btn btn-red btn-lg" href="register.html">Start Registration</a></p>
     </section>
@@ -125,6 +125,7 @@
         <h2>Frequently asked questions</h2>
       </div>
       <div class="faq">
+        <details><summary>How much does camp cost?</summary><p>Camp is <strong>$<span data-c="cost"></span> when you pay by check</strong>, or <strong>$<span data-c="onlineCost"></span> when you pay online</strong> with PayPal or a debit/credit card. Paying by check saves you $<span data-c="checkSavings"></span>.</p></details>
         <details><summary>How do I pay?</summary><p>At the end of the registration form, choose how you'll pay. If you pay online, payment buttons appear on the confirmation screen. If you mail a check, it must be <strong>received within <span data-c="checkDays"></span> days</strong> of registering to hold your camper's spot.</p></details>
         <details><summary>Who are checks made out to, and where do I mail them?</summary><p>Make checks payable to <strong data-c="checkPayableTo"></strong> and mail to <span data-c="checkMailInline"></span>. Please write your camper's name on the memo line.</p></details>
         <details><summary>Can I get a refund?</summary><p>No. All camp payments are non-refundable once submitted. Parents agree to this policy as part of the registration waiver.</p></details>
