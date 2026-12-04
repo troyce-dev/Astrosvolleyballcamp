@@ -12,7 +12,7 @@ window.CAMP = {
   grades: "Girls entering grades 6–9",
   cost: 75,                                // dollars
   director: "Todd Royce",
-  contactEmail: "",                        // <-- EDIT: email shown to parents for questions (optional)
+  contactEmail: "troyce@pinkertonacademy.org",                        // <-- EDIT: email shown to parents for questions (optional)
 
   // Free t-shirt if registered BEFORE this date (YYYY-MM-DD)
   shirtDeadline: "2027-05-01",
@@ -23,7 +23,7 @@ window.CAMP = {
   checkMailTo: ["Todd Royce", "Pinkerton Academy", "5 Pinkerton St.", "Derry, NH 03038"],
   checkDays: 14,                           // check must be RECEIVED within this many days
 
-  // Google Apps Script Web App URL (see SETUP.md, Step 2)
+  // Google Apps Script Web App URL (https://script.google.com/macros/s/AKfycbzRDzIchRtiRpZDdDjA9TUasXgnM9mqPKf2uHRlBwctct9ICR48HwrrGJmkv_q1mVPfEQ/exec)
   scriptUrl: "",                           // <-- EDIT: paste your /exec URL here
 
   // ---- Online payment links (see SETUP.md, Step 4). Leave "" to hide a button. ----
