@@ -252,13 +252,15 @@
     var send = C.scriptUrl
       ? fetch(C.scriptUrl, { method: "POST", body: JSON.stringify(data), redirect: "follow" })
           .then(function (r) { return r.json(); })
-          .then(function (res) { if (!res.ok) throw new Error(res.error || "Server error"); return res; })
+          .then(function (res) { if (!res.ok) { var er = new Error(res.error || "Server error"); er.fromServer = true; throw er; } return res; })
       : Promise.resolve({ ok: true, demo: true });
 
     send.then(function (res) { submitted = true; showConfirmation(data, res); })
       .catch(function (err) {
         submitBtn.disabled = false; submitBtn.textContent = "Submit Registration"; backBtn.disabled = false;
-        errBox.textContent = "Sorry, your registration didn't go through (" + err.message + "). Please check your internet connection and try again. If it keeps happening, contact the camp director.";
+        errBox.textContent = err.fromServer
+          ? "Sorry, your registration couldn't be saved: " + err.message + ". Please check your answers and try again. If it keeps happening, contact the camp director" + (C.contactEmail ? " at " + C.contactEmail : "") + "."
+          : "Sorry, we couldn't reach the registration system. Please check your internet connection and try again. If it keeps happening, contact the camp director" + (C.contactEmail ? " at " + C.contactEmail : "") + ".";
         errBox.classList.add("show"); errBox.scrollIntoView({ behavior: "smooth", block: "center" });
       });
   });
