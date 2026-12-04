@@ -44,7 +44,7 @@
 
   /* ---------- Payment options ---------- */
   var methods = [];
-  if (C.paypalLink) methods.push({ v: "PayPal", t: "PayPal", d: "Pay online with PayPal" });
+  if (C.paypalLink) methods.push({ v: "PayPal", t: "PayPal or card", d: "PayPal, or debit/credit card through PayPal" });
   if (C.venmoUsername) methods.push({ v: "Venmo", t: "Venmo", d: "Pay @" + C.venmoUsername });
   if (C.cardLink) methods.push({ v: "Card / Apple Pay", t: "Card or Apple Pay", d: "Credit/debit card, Apple Pay or Google Pay" });
   methods.push({ v: "Mail-in check", t: "Mail a check", d: "Must be received within " + C.checkDays + " days" });

@@ -27,7 +27,7 @@ window.CAMP = {
   scriptUrl: "https://script.google.com/macros/s/AKfycbzRDzIchRtiRpZDdDjA9TUasXgnM9mqPKf2uHRlBwctct9ICR48HwrrGJmkv_q1mVPfEQ/exec",
 
   // ---- Online payment links (see SETUP.md, Step 4). Leave "" to hide a button. ----
-  paypalLink: "",      // e.g. "https://www.paypal.com/ncp/payment/XXXXXXX"  or  "https://paypal.me/YourName/75"
+  paypalLink: "https://www.paypal.com/ncp/payment/9S2MNXTV3EPSS",      // e.g. "https://www.paypal.com/ncp/payment/XXXXXXX"  or  "https://paypal.me/YourName/75"
   venmoUsername: "",   // e.g. "Astros-Volleyball"  (no @). Use a Venmo BUSINESS profile.
   cardLink: ""         // Stripe / Square payment link — handles credit card, Apple Pay & Google Pay
 };
