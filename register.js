@@ -1,91 +1,87 @@
 (function () {
   var C = window.CAMP;
   var form = document.getElementById("regForm");
+  var steps = Array.prototype.slice.call(form.querySelectorAll(".step"));
+  var TOTAL = steps.length;
+  var current = 1, furthest = 1, dirty = false, submitted = false;
   var today = new Date();
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function val(name) { var el = form.querySelector('[name="' + name + '"]:checked') || form.querySelector('[name="' + name + '"]:not([type=radio])'); return el ? el.value.trim() : ""; }
 
   /* ---------- T-shirt sizes + early-bird note ---------- */
   var shirtSel = document.getElementById("shirtSize");
   C.shirtSizes.forEach(function (s) { var o = document.createElement("option"); o.textContent = s; shirtSel.appendChild(o); });
   var deadline = new Date(C.shirtDeadline + "T00:00:00");
   var shirtEligible = today < deadline;
-  var note = document.getElementById("shirtNote");
   var pretty = deadline.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-  if (shirtEligible) {
-    note.className = "shirt-note yes";
-    note.textContent = "🎉 You're registering before " + pretty + " — your camper will receive a free camp t-shirt!";
-  } else {
-    note.className = "shirt-note no";
-    note.textContent = "Free t-shirts were guaranteed for campers registered before " + pretty + ". Please still choose a size — we'll provide one if extras are available.";
-  }
+  var note = document.getElementById("shirtNote");
+  note.className = "shirt-note " + (shirtEligible ? "yes" : "no");
+  note.textContent = shirtEligible
+    ? "✓ You're registering before " + pretty + ", so your camper gets a free camp t-shirt."
+    : "Free t-shirts were for campers registered before " + pretty + ". Please still pick a size. We'll give one out if we have extras.";
 
-  /* ---------- Date ---------- */
   document.getElementById("sigDate").value = today.toLocaleDateString("en-US");
 
   /* ---------- Yes/No reveal ---------- */
   document.querySelectorAll("[data-reveal]").forEach(function (group) {
     var target = document.getElementById(group.getAttribute("data-reveal"));
-    group.addEventListener("change", function (e) {
-      target.classList.toggle("show", e.target.value === "Yes");
-    });
+    group.addEventListener("change", function (e) { target.classList.toggle("show", e.target.value === "Yes"); });
   });
 
   /* ---------- Payment options ---------- */
   var methods = [];
   if (C.paypalLink) methods.push({ v: "PayPal", t: "PayPal", d: "Pay online with PayPal" });
   if (C.venmoUsername) methods.push({ v: "Venmo", t: "Venmo", d: "Pay @" + C.venmoUsername });
-  if (C.cardLink) methods.push({ v: "Card / Apple Pay", t: "Card / Apple Pay", d: "Credit/debit card, Apple Pay, or Google Pay" });
+  if (C.cardLink) methods.push({ v: "Card / Apple Pay", t: "Card or Apple Pay", d: "Credit/debit card, Apple Pay or Google Pay" });
   methods.push({ v: "Mail-in check", t: "Mail a check", d: "Must be received within " + C.checkDays + " days" });
-
   var payBox = document.getElementById("payOptions");
   methods.forEach(function (m) {
     var l = document.createElement("label");
     l.className = "pay-opt";
-    l.innerHTML = '<input type="radio" name="payMethod" required value="' + m.v + '"><span><strong>' + m.t + "</strong><small>" + m.d + "</small></span>";
+    l.innerHTML = '<input type="radio" name="payMethod" required value="' + esc(m.v) + '"><span><strong>' + esc(m.t) + "</strong><small>" + esc(m.d) + "</small></span>";
     payBox.appendChild(l);
   });
-  document.getElementById("checkAddr").innerHTML = C.checkMailTo.join("<br>");
+  var addr = document.getElementById("checkAddr");
+  C.checkMailTo.forEach(function (line, i) { if (i) addr.appendChild(document.createElement("br")); addr.appendChild(document.createTextNode(line)); });
   payBox.addEventListener("change", function (e) {
     document.getElementById("checkInfo").classList.toggle("show", e.target.value === "Mail-in check");
+    payBox.classList.remove("invalid");
   });
 
   /* ---------- Signature pad ---------- */
-  var canvas = document.getElementById("sigPad");
-  var box = document.getElementById("sigBox");
-  var ctx = canvas.getContext("2d");
-  var drawing = false, hasInk = false, last = null;
-
+  var canvas = document.getElementById("sigPad"), box = document.getElementById("sigBox"), ctx = canvas.getContext("2d");
+  var drawing = false, hasInk = false, last = null, sized = false;
   function sizeCanvas() {
+    if (!canvas.offsetWidth) return;
     var ratio = Math.max(window.devicePixelRatio || 1, 1);
     var saved = hasInk ? canvas.toDataURL() : null;
-    canvas.width = canvas.offsetWidth * ratio;
-    canvas.height = canvas.offsetHeight * ratio;
+    canvas.width = canvas.offsetWidth * ratio; canvas.height = canvas.offsetHeight * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#10224a";
+    ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = ctx.fillStyle = "#10224a";
     if (saved) { var img = new Image(); img.onload = function () { ctx.drawImage(img, 0, 0, canvas.offsetWidth, canvas.offsetHeight); }; img.src = saved; }
+    sized = true;
   }
   function pos(e) { var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   canvas.addEventListener("pointerdown", function (e) {
-    drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId);
-    ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, Math.PI * 2); ctx.fillStyle = ctx.strokeStyle; ctx.fill();
-    if (!hasInk) { hasInk = true; document.getElementById("sigHint").style.display = "none"; box.classList.remove("invalid"); }
+    e.preventDefault(); drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId);
+    ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, Math.PI * 2); ctx.fill();
+    if (!hasInk) { hasInk = true; dirty = true; document.getElementById("sigHint").style.display = "none"; box.classList.remove("invalid"); box.classList.add("signed"); clearErrIfFixed(); }
   });
   canvas.addEventListener("pointermove", function (e) {
     if (!drawing) return;
     var p = pos(e);
-    ctx.beginPath(); ctx.moveTo(last.x, last.y);
-    ctx.quadraticCurveTo(last.x, last.y, (last.x + p.x) / 2, (last.y + p.y) / 2);
-    ctx.lineTo(p.x, p.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
     last = p;
   });
-  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { canvas.addEventListener(ev, function () { drawing = false; }); });
+  ["pointerup", "pointercancel"].forEach(function (ev) { canvas.addEventListener(ev, function () { drawing = false; }); });
   document.getElementById("sigClear").addEventListener("click", function () {
-    ctx.clearRect(0, 0, canvas.width, canvas.height); hasInk = false; document.getElementById("sigHint").style.display = "";
+    ctx.clearRect(0, 0, canvas.width, canvas.height); hasInk = false;
+    document.getElementById("sigHint").style.display = ""; box.classList.remove("signed");
   });
-  window.addEventListener("resize", sizeCanvas);
-  sizeCanvas();
+  window.addEventListener("resize", function () { if (current === 5) sizeCanvas(); });
 
   function signaturePNG() {
-    // white background, scaled down to keep the file small
     var out = document.createElement("canvas");
     out.width = 600; out.height = Math.round(600 * canvas.height / canvas.width);
     var o = out.getContext("2d");
@@ -94,86 +90,168 @@
     return out.toDataURL("image/png");
   }
 
-  /* ---------- Validation ---------- */
-  function validate() {
-    var problems = [];
-    form.querySelectorAll(".invalid").forEach(function (el) { el.classList.remove("invalid"); });
-    form.querySelectorAll("input[required], select[required], textarea[required]").forEach(function (el) {
-      if (el.type === "radio") {
-        if (!form.querySelector('input[name="' + el.name + '"]:checked')) {
-          if (problems.indexOf(el.name) < 0) problems.push(el.name);
-          el.closest(".yn, .pay-options").querySelectorAll("label").forEach(function (l) { l.style.borderColor = "#e11b22"; });
-        }
-      } else if (el.type === "checkbox") {
-        if (!el.checked) { problems.push(el.name); el.parentElement.style.color = "#a8121a"; }
-        else el.parentElement.style.color = "";
-      } else if (!el.value.trim() || (el.type === "email" && !/^\S+@\S+\.\S+$/.test(el.value))) {
-        el.classList.add("invalid"); problems.push(el.name);
+  /* ---------- Step navigation ---------- */
+  var backBtn = document.getElementById("backBtn"), nextBtn = document.getElementById("nextBtn"), submitBtn = document.getElementById("submitBtn");
+  var progressItems = document.querySelectorAll("#progress li");
+  var errBox = document.getElementById("errors");
+
+  function show(n, focus) {
+    current = n; furthest = Math.max(furthest, n);
+    steps.forEach(function (s) { s.classList.toggle("active", +s.getAttribute("data-step") === n); });
+    progressItems.forEach(function (li, i) {
+      li.classList.toggle("current", i + 1 === n);
+      li.classList.toggle("done", i + 1 < furthest || (i + 1 < n));
+    });
+    document.getElementById("bar").style.width = ((n - 1) / (TOTAL - 1) * 100) + "%";
+    document.getElementById("mobileLabel").textContent = "Step " + n + " of " + TOTAL + ": " + steps[n - 1].getAttribute("data-title");
+    backBtn.style.visibility = n === 1 ? "hidden" : "visible";
+    nextBtn.style.display = n === TOTAL ? "none" : "";
+    submitBtn.style.display = n === TOTAL ? "" : "none";
+    errBox.classList.remove("show");
+    if (n === 5 && !sized) sizeCanvas();
+    if (n === TOTAL) buildReview();
+    if (focus !== false) {
+      document.getElementById("progress").scrollIntoView({ behavior: "smooth", block: "start" });
+      var first = steps[n - 1].querySelector("input:not([type=hidden]):not([readonly]), select, textarea");
+      if (first && window.matchMedia("(pointer: fine)").matches) setTimeout(function () { first.focus({ preventScroll: true }); }, 350);
+    }
+  }
+
+  nextBtn.addEventListener("click", function () { if (validateStep(current)) show(current + 1); });
+  backBtn.addEventListener("click", function () { show(current - 1); });
+  progressItems.forEach(function (li, i) {
+    li.querySelector("button").addEventListener("click", function () {
+      var target = i + 1;
+      if (target === current) return;
+      if (target < current) return show(target);
+      if (target <= furthest) {             // jumping forward: make sure steps in between are complete
+        for (var s = current; s < target; s++) if (!validateStep(s)) { if (s !== current) show(s, false); validateStep(s); return; }
+        show(target);
       }
     });
-    form.querySelectorAll("[data-req-if]").forEach(function (el) {
-      var yes = form.querySelector('input[name="' + el.getAttribute("data-req-if") + '"]:checked');
-      if (yes && yes.value === "Yes" && !el.value.trim()) { el.classList.add("invalid"); problems.push(el.name); }
-    });
-    if (!hasInk) { box.classList.add("invalid"); problems.push("signature"); }
-    return problems;
+  });
+  form.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.tagName === "INPUT" && current < TOTAL) { e.preventDefault(); nextBtn.click(); }
+  });
+
+  /* ---------- Validation ---------- */
+  function setErr(el, on) {
+    var host = el.type === "radio" ? el.closest(".yn, .pay-options, .choice-row") : el.type === "checkbox" ? el.closest(".agree") : el;
+    if (host) host.classList.toggle("invalid", on);
   }
-  form.addEventListener("change", function (e) {
-    if (e.target.type === "radio") e.target.closest(".yn, .pay-options") && e.target.closest(".yn, .pay-options").querySelectorAll("label").forEach(function (l) { l.style.borderColor = ""; });
-    if (e.target.type === "checkbox") e.target.parentElement.style.color = "";
-    e.target.classList && e.target.classList.remove("invalid");
+  function validateStep(n) {
+    var step = steps[n - 1], bad = [];
+    step.querySelectorAll("input[required], select[required], textarea[required]").forEach(function (el) {
+      var ok;
+      if (el.type === "radio") ok = !!step.querySelector('input[name="' + el.name + '"]:checked');
+      else if (el.type === "checkbox") ok = el.checked;
+      else if (el.type === "email") ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim());
+      else if (el.type === "tel") ok = el.value.replace(/\D/g, "").length >= 10;
+      else ok = !!el.value.trim();
+      setErr(el, !ok);
+      if (!ok) bad.push(el);
+    });
+    step.querySelectorAll("[data-req-if]").forEach(function (el) {
+      var need = val(el.getAttribute("data-req-if")) === "Yes";
+      var ok = !need || !!el.value.trim();
+      setErr(el, !ok); if (!ok) bad.push(el);
+    });
+    if (n === 1) {
+      var dob = form.dob.value ? new Date(form.dob.value) : null;
+      if (dob && (dob > today || today.getFullYear() - dob.getFullYear() > 20)) { setErr(form.dob, true); bad.push(form.dob); }
+    }
+    var noSig = n === 5 && !hasInk;
+    if (noSig) box.classList.add("invalid");
+
+    if (bad.length || noSig) {
+      var msg = "Please fix the highlighted fields before continuing.";
+      if (bad.some(function (el) { return el.type === "tel"; })) msg = "Please check the highlighted fields. Phone numbers need 10 digits.";
+      if (noSig && !bad.length) msg = "Please sign in the signature box.";
+      errBox.textContent = msg; errBox.classList.add("show");
+      var first = bad[0] ? (bad[0].type === "radio" || bad[0].type === "checkbox" ? bad[0].closest(".q, .agree, .pay-options") : bad[0]) : box;
+      (first || errBox).scrollIntoView({ behavior: "smooth", block: "center" });
+      if (bad[0] && bad[0].focus && bad[0].type !== "radio") setTimeout(function () { bad[0].focus({ preventScroll: true }); }, 300);
+      return false;
+    }
+    errBox.classList.remove("show");
+    return true;
+  }
+  form.addEventListener("input", function (e) { dirty = true; setErr(e.target, false); });
+  form.addEventListener("change", function (e) { dirty = true; setErr(e.target, false); clearErrIfFixed(); });
+  form.addEventListener("input", clearErrIfFixed);
+  function clearErrIfFixed() {
+    if (errBox.classList.contains("show") && !steps[current - 1].querySelector(".invalid")) errBox.classList.remove("show");
+  }
+
+  /* ---------- Review ---------- */
+  function buildReview() {
+    var flags = [];
+    if (val("hasAllergies") === "Yes") flags.push("Allergies");
+    if (val("hasMeds") === "Yes") flags.push("Medications");
+    if (val("hasConditions") === "Yes") flags.push("Conditions");
+    if (val("hasInjuries") === "Yes") flags.push("Injuries");
+    var rows = [
+      ["Camper", val("camperFirst") + " " + val("camperLast") + " · Grade " + val("grade"), 1],
+      ["T-shirt", val("shirtSize") + (shirtEligible ? " (free shirt)" : ""), 1],
+      ["Parent", val("p1Name") + " · " + val("p1Phone"), 2],
+      ["Email", val("p1Email"), 2],
+      ["Emergency", val("ec1Name") + " · " + val("ec1Phone"), 3],
+      ["Medical", flags.length ? flags.join(", ") : "Nothing reported", 4],
+      ["Waiver", "Signed by " + val("sigName"), 5]
+    ];
+    document.getElementById("review").innerHTML = '<h3>Review your registration</h3><dl>' + rows.map(function (r) {
+      return "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + ' · <button type="button" class="linkbtn" data-edit="' + r[2] + '">Edit</button></dd>';
+    }).join("") + "</dl>";
+  }
+  document.getElementById("review").addEventListener("click", function (e) {
+    var n = e.target.getAttribute && e.target.getAttribute("data-edit");
+    if (n) show(+n);
   });
 
   /* ---------- Submit ---------- */
   function regId() {
-    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
-    for (var i = 0; i < 5; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "", rnd = new Uint32Array(5);
+    (window.crypto || window.msCrypto).getRandomValues(rnd);
+    for (var i = 0; i < 5; i++) s += chars[rnd[i] % chars.length];
     return "AVC-" + s;
   }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var errBox = document.getElementById("errors");
-    var problems = validate();
-    if (problems.length) {
-      errBox.textContent = "Please complete the highlighted items" + (problems.indexOf("signature") >= 0 ? ", including the parent signature" : "") + ".";
-      errBox.classList.add("show");
-      var first = form.querySelector(".invalid, .sig-box.invalid") || errBox;
-      first.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
-    errBox.classList.remove("show");
+    if (current !== TOTAL) return nextBtn.click();
+    for (var s = 1; s <= TOTAL; s++) if (!validateStep(s)) { if (s !== current) { show(s); validateStep(s); } return; }
     if (form.website.value) return; // spam bot
 
     var data = {};
-    new FormData(form).forEach(function (v, k) { data[k] = v; });
+    new FormData(form).forEach(function (v, k) { data[k] = typeof v === "string" ? v.trim() : v; });
     delete data.website;
     data.regId = regId();
-    data.shirtEligible = shirtEligible ? "Yes" : "No";
     data.signature = signaturePNG();
-    data.submittedLocal = new Date().toLocaleString("en-US");
-    if (!data.epipen) data.epipen = "";
+    data.epipen = data.epipen || "";
 
-    var btn = document.getElementById("submitBtn");
-    btn.disabled = true; btn.textContent = "Submitting…";
+    submitBtn.disabled = true; submitBtn.textContent = "Submitting…"; backBtn.disabled = true;
 
     var send = C.scriptUrl
-      ? fetch(C.scriptUrl, { method: "POST", body: JSON.stringify(data) })
+      ? fetch(C.scriptUrl, { method: "POST", body: JSON.stringify(data), redirect: "follow" })
           .then(function (r) { return r.json(); })
           .then(function (res) { if (!res.ok) throw new Error(res.error || "Server error"); return res; })
       : Promise.resolve({ ok: true, demo: true });
 
-    send.then(function (res) { showConfirmation(data, res); })
+    send.then(function (res) { submitted = true; showConfirmation(data, res); })
       .catch(function (err) {
-        btn.disabled = false; btn.textContent = "Submit Registration";
-        errBox.textContent = "Sorry — something went wrong sending your registration (" + err.message + "). Please try again, or contact the camp director.";
+        submitBtn.disabled = false; submitBtn.textContent = "Submit Registration"; backBtn.disabled = false;
+        errBox.textContent = "Sorry, your registration didn't go through (" + err.message + "). Please check your internet connection and try again. If it keeps happening, contact the camp director.";
         errBox.classList.add("show"); errBox.scrollIntoView({ behavior: "smooth", block: "center" });
       });
   });
 
+  window.addEventListener("beforeunload", function (e) {
+    if (dirty && !submitted) { e.preventDefault(); e.returnValue = ""; }
+  });
+
   function showConfirmation(d, res) {
     form.style.display = "none";
-    document.getElementById("steps").style.display = "none";
+    document.getElementById("progress").style.display = "none";
     var due = new Date(); due.setDate(due.getDate() + C.checkDays);
     var dueStr = due.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
     var camper = d.camperFirst + " " + d.camperLast;
@@ -181,31 +259,33 @@
 
     document.getElementById("confirmMsg").innerHTML =
       "Thank you! <strong>" + esc(camper) + "</strong> is registered for the " + esc(C.campName) + ". " +
-      "A copy has been sent to <strong>" + esc(d.p1Email) + "</strong>. Your registration ID is <strong>" + d.regId + "</strong>." +
-      (res.demo ? '<br><em style="color:#a8121a">(Preview mode — no Google Sheet is connected yet, so this was not saved.)</em>' : "");
+      "We sent a confirmation email to <strong>" + esc(d.p1Email) + "</strong>.<br>Your registration ID is <strong>" + esc(d.regId) + "</strong>." +
+      (res.demo ? '<br><em style="color:#a50f16">Preview mode: no Google Sheet is connected yet, so this registration was not saved.</em>' : "");
 
-    var pay = document.getElementById("confirmPay");
-    var m = d.payMethod;
+    var pay = document.getElementById("confirmPay"), m = d.payMethod;
+    var checkHtml = "Payable to <strong>" + esc(C.checkPayableTo) + "</strong>. Write <em>" + esc(camper) + "</em> on the memo line.<address>" + C.checkMailTo.map(esc).join("<br>") + "</address>";
     if (m === "Mail-in check") {
-      pay.innerHTML = '<div class="check-box" style="text-align:left;max-width:520px;margin:1rem auto">' +
-        "<strong>Next step: mail your $" + C.cost + " check</strong><br>Payable to <strong>" + esc(C.checkPayableTo) + "</strong> — memo: <em>" + esc(camper) + "</em><address>" + C.checkMailTo.join("<br>") + "</address>" +
-        '<strong style="color:#a8121a">Your check must be received by ' + dueStr + " to hold your spot.</strong></div>";
+      pay.innerHTML = '<div class="check-box" style="text-align:left;max-width:520px;margin:1rem auto"><strong>Next step: mail your $' + C.cost + " check</strong><br>" + checkHtml +
+        '<span class="due">Your check must be received by ' + esc(dueStr) + " to hold your spot.</span></div>";
     } else {
-      var btns = [];
-      if (m === "PayPal" && C.paypalLink) btns.push('<a class="pay-btn paypal" target="_blank" rel="noopener" href="' + C.paypalLink + '">Pay $' + C.cost + " with PayPal</a>");
-      if (m === "Venmo" && C.venmoUsername) btns.push('<a class="pay-btn venmo" target="_blank" rel="noopener" href="https://venmo.com/' + encodeURIComponent(C.venmoUsername) + "?txn=pay&amount=" + C.cost + "&note=" + encodeURIComponent(memo) + '">Pay $' + C.cost + " with Venmo</a>");
-      if (m === "Card / Apple Pay" && C.cardLink) btns.push('<a class="pay-btn card" target="_blank" rel="noopener" href="' + C.cardLink + '">Pay $' + C.cost + " — Card / Apple Pay</a>");
-      pay.innerHTML = "<p><strong>Next step: complete your $" + C.cost + " payment.</strong> Please include <em>" + esc(camper) + "</em> in the payment note.</p>" +
-        '<div class="pay-buttons">' + btns.join("") + "</div>" +
-        '<p style="font-size:.9rem;color:#555">Prefer to pay by check instead? Mail it to ' + esc(C.checkMailTo.join(", ")) + " — it must arrive by " + dueStr + ".</p>";
+      var btn = "";
+      if (m === "PayPal") btn = '<a class="pay-btn paypal" target="_blank" rel="noopener noreferrer" href="' + esc(C.paypalLink) + '">Pay $' + C.cost + " with PayPal</a>";
+      if (m === "Venmo") btn = '<a class="pay-btn venmo" target="_blank" rel="noopener noreferrer" href="https://venmo.com/' + encodeURIComponent(C.venmoUsername) + "?txn=pay&amount=" + C.cost + "&note=" + encodeURIComponent(memo) + '">Pay $' + C.cost + " with Venmo</a>";
+      if (m === "Card / Apple Pay") btn = '<a class="pay-btn card" target="_blank" rel="noopener noreferrer" href="' + esc(C.cardLink) + '">Pay $' + C.cost + " by card or Apple Pay</a>";
+      pay.innerHTML = "<p><strong>Next step: finish your $" + C.cost + " payment.</strong> Please put <em>" + esc(camper) + "</em> in the payment note.</p>" +
+        '<div class="pay-buttons">' + btn + "</div>" +
+        '<p class="muted" style="font-size:.9rem">Rather pay by check? Mail it to ' + C.checkMailTo.map(esc).join(", ") + ". It must arrive by " + esc(dueStr) + ".</p>";
     }
 
-    var rows = [["Camper", camper], ["Grade entering", d.grade], ["T-shirt size", d.shirtSize + (d.shirtEligible === "Yes" ? " (free shirt ✔)" : "")],
+    var rows = [["Camper", camper], ["Grade entering", d.grade], ["T-shirt size", d.shirtSize + (shirtEligible ? " (free shirt)" : "")],
       ["Parent", d.p1Name], ["Emergency contact", d.ec1Name + " · " + d.ec1Phone], ["Payment", m], ["Waiver signed", d.sigName + " · " + d.sigDate]];
     document.getElementById("confirmTable").innerHTML = rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + esc(r[1]) + "</td></tr>"; }).join("");
-    document.getElementById("confirm").classList.add("show");
+    var c = document.getElementById("confirm");
+    c.classList.add("show");
     window.scrollTo({ top: 0, behavior: "smooth" });
+    c.focus({ preventScroll: true });
   }
+  document.getElementById("printBtn").addEventListener("click", function () { window.print(); });
 
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  show(1, false);
 })();

@@ -3,226 +3,255 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Register | Astros Volleyball Camp</title>
+  <meta name="description" content="Register for Astros Volleyball Camp at Pinkerton Academy.">
   <link rel="icon" href="images/volleyball.svg">
   <link rel="stylesheet" href="styles.css">
   <script src="config.js"></script>
 </head>
 <body>
+  <a class="skip" href="#regForm">Skip to form</a>
   <header class="site-header">
-    <nav class="nav">
-      <a class="logo" href="index.html"><img src="images/astros-logo.png" alt="Astros Volleyball"></a>
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="index.html" aria-label="Astros Volleyball Camp home"><img src="images/astros-logo.png" alt="Astros Volleyball"></a>
       <ul>
         <li><a class="link" href="index.html">About</a></li>
-        <li><a class="link active" href="register.html">Register</a></li>
+        <li><a class="link" href="index.html#faq">FAQ</a></li>
+        <li><a class="btn btn-red" href="register.html" aria-current="page">Register</a></li>
       </ul>
     </nav>
   </header>
 
   <div class="page-head">
     <h1>Camp Registration</h1>
-    <p><span data-c="dates"></span> · <span data-c="time"></span> · Pinkerton Fieldhouse · $<span data-c="cost"></span></p>
+    <p>About 5 minutes. Have your camper's doctor and emergency contact info handy.</p>
+    <div class="chips"><span data-c="dates"></span><span data-c="time"></span><span>Pinkerton Fieldhouse</span><span>$<b data-c="cost"></b></span></div>
   </div>
 
-  <div class="form-wrap">
-    <div class="steps" id="steps">
-      <span>1 Camper</span><span>2 Parent</span><span>3 Emergency</span><span>4 Medical</span><span>5 Waiver &amp; Signature</span><span>6 Payment</span>
-    </div>
+  <main class="form-wrap" id="main">
+    <nav class="progress" id="progress" aria-label="Registration steps">
+      <ol>
+        <li><button type="button" data-go="1"><span class="dot"><span>1</span></span><span class="lbl">Camper</span></button></li>
+        <li><button type="button" data-go="2"><span class="dot"><span>2</span></span><span class="lbl">Parent</span></button></li>
+        <li><button type="button" data-go="3"><span class="dot"><span>3</span></span><span class="lbl">Emergency</span></button></li>
+        <li><button type="button" data-go="4"><span class="dot"><span>4</span></span><span class="lbl">Medical</span></button></li>
+        <li><button type="button" data-go="5"><span class="dot"><span>5</span></span><span class="lbl">Waiver</span></button></li>
+        <li><button type="button" data-go="6"><span class="dot"><span>6</span></span><span class="lbl">Payment</span></button></li>
+      </ol>
+      <div class="mobile-label" id="mobileLabel"></div>
+      <div class="bar"><i id="bar"></i></div>
+    </nav>
 
     <form id="regForm" novalidate>
-      <div class="error-summary" id="errors" role="alert"></div>
+      <div class="error-summary" id="errors" role="alert" tabindex="-1"></div>
 
       <!-- 1. CAMPER -->
-      <fieldset>
-        <legend>1 · Camper</legend>
+      <fieldset class="step" data-step="1" data-title="Camper">
+        <div class="step-title"><h2>Camper information</h2><span class="count">Step 1 of 6</span></div>
         <div class="grid">
-          <label class="field"><span class="req">Camper first name</span><input type="text" name="camperFirst" required autocomplete="off"></label>
-          <label class="field"><span class="req">Camper last name</span><input type="text" name="camperLast" required autocomplete="off"></label>
+          <label class="field"><span class="req">First name</span><input type="text" name="camperFirst" required maxlength="50" autocomplete="off"></label>
+          <label class="field"><span class="req">Last name</span><input type="text" name="camperLast" required maxlength="50" autocomplete="off"></label>
           <label class="field"><span class="req">Date of birth</span><input type="date" name="dob" required></label>
           <label class="field"><span class="req">Grade entering this fall</span>
             <select name="grade" required>
-              <option value="">Choose…</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+              <option value="">Select grade</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
             </select>
           </label>
-          <label class="field full"><span class="req">School currently attending</span><input type="text" name="school" required placeholder="e.g. Gilbert H. Hood Middle School"></label>
-          <label class="field full"><span class="req">Street address</span><input type="text" name="street" required autocomplete="street-address"></label>
+          <label class="field full"><span class="req">School currently attending</span><input type="text" name="school" required maxlength="100"></label>
+          <label class="field full"><span class="req">Home street address</span><input type="text" name="street" required maxlength="120" autocomplete="street-address"></label>
         </div>
-        <div class="grid grid-3" style="margin-top:1rem">
-          <label class="field"><span class="req">Town</span><input type="text" name="town" required autocomplete="address-level2"></label>
-          <label class="field"><span class="req">State</span><input type="text" name="state" required value="NH" autocomplete="address-level1"></label>
-          <label class="field"><span class="req">ZIP</span><input type="text" name="zip" required inputmode="numeric" autocomplete="postal-code"></label>
+        <div class="grid grid-3" style="margin-top:1.05rem">
+          <label class="field"><span class="req">Town</span><input type="text" name="town" required maxlength="60" autocomplete="address-level2"></label>
+          <label class="field"><span class="req">State</span><input type="text" name="state" required maxlength="20" value="NH" autocomplete="address-level1"></label>
+          <label class="field"><span class="req">ZIP</span><input type="text" name="zip" required maxlength="10" inputmode="numeric" autocomplete="postal-code"></label>
         </div>
-        <div class="grid" style="margin-top:1rem">
+        <div class="grid" style="margin-top:1.05rem">
           <label class="field"><span>Volleyball experience <span class="opt">(optional)</span></span>
-            <select name="experience"><option value="">Choose…</option><option>Brand new</option><option>Some (rec / gym class)</option><option>School or club team</option></select>
+            <select name="experience"><option value="">Select</option><option>Brand new</option><option>Some (rec / gym class)</option><option>School or club team</option></select>
           </label>
           <label class="field"><span class="req">T-shirt size</span>
-            <select name="shirtSize" id="shirtSize" required><option value="">Choose…</option></select>
+            <select name="shirtSize" id="shirtSize" required><option value="">Select size</option></select>
           </label>
           <div class="full"><div class="shirt-note" id="shirtNote"></div></div>
         </div>
       </fieldset>
 
       <!-- 2. PARENT -->
-      <fieldset>
-        <legend>2 · Parent / Guardian</legend>
+      <fieldset class="step" data-step="2" data-title="Parent / Guardian">
+        <div class="step-title"><h2>Parent / guardian</h2><span class="count">Step 2 of 6</span></div>
         <div class="grid">
           <div class="subhead">Primary parent / guardian</div>
-          <label class="field"><span class="req">Full name</span><input type="text" name="p1Name" required autocomplete="name"></label>
-          <label class="field"><span class="req">Relationship to camper</span><input type="text" name="p1Rel" required placeholder="Mother, Father, Guardian…"></label>
-          <label class="field"><span class="req">Cell phone</span><input type="tel" name="p1Phone" required autocomplete="tel"></label>
-          <label class="field"><span class="req">Email</span><input type="email" name="p1Email" required autocomplete="email"></label>
+          <label class="field"><span class="req">Full name</span><input type="text" name="p1Name" required maxlength="80" autocomplete="name"></label>
+          <label class="field"><span class="req">Relationship to camper</span>
+            <select name="p1Rel" required><option value="">Select</option><option>Mother</option><option>Father</option><option>Legal guardian</option><option>Grandparent</option><option>Other</option></select>
+          </label>
+          <label class="field"><span class="req">Cell phone</span><input type="tel" name="p1Phone" required maxlength="20" autocomplete="tel" placeholder="(603) 555-0123"></label>
+          <label class="field"><span class="req">Email</span><input type="email" name="p1Email" required maxlength="100" autocomplete="email" placeholder="you@example.com"></label>
           <div class="subhead">Second parent / guardian <span class="opt">(optional)</span></div>
-          <label class="field"><span>Full name</span><input type="text" name="p2Name"></label>
-          <label class="field"><span>Phone</span><input type="tel" name="p2Phone"></label>
+          <label class="field"><span>Full name</span><input type="text" name="p2Name" maxlength="80"></label>
+          <label class="field"><span>Phone</span><input type="tel" name="p2Phone" maxlength="20"></label>
         </div>
       </fieldset>
 
       <!-- 3. EMERGENCY -->
-      <fieldset>
-        <legend>3 · Emergency Contacts</legend>
-        <p class="help">Someone we can call if we cannot reach a parent. Please list someone other than the parent above if possible.</p>
+      <fieldset class="step" data-step="3" data-title="Emergency Contacts">
+        <div class="step-title"><h2>Emergency contacts</h2><span class="count">Step 3 of 6</span></div>
+        <p class="help">Who should we call if we can't reach you? If possible, list someone other than the parent on the previous step.</p>
         <div class="grid">
           <div class="subhead">Emergency contact #1</div>
-          <label class="field"><span class="req">Name</span><input type="text" name="ec1Name" required></label>
-          <label class="field"><span class="req">Relationship</span><input type="text" name="ec1Rel" required></label>
-          <label class="field full"><span class="req">Phone</span><input type="tel" name="ec1Phone" required></label>
+          <label class="field"><span class="req">Name</span><input type="text" name="ec1Name" required maxlength="80"></label>
+          <label class="field"><span class="req">Relationship</span><input type="text" name="ec1Rel" required maxlength="40" placeholder="Aunt, neighbor, grandparent…"></label>
+          <label class="field full"><span class="req">Phone</span><input type="tel" name="ec1Phone" required maxlength="20"></label>
           <div class="subhead">Emergency contact #2 <span class="opt">(optional)</span></div>
-          <label class="field"><span>Name</span><input type="text" name="ec2Name"></label>
-          <label class="field"><span>Relationship</span><input type="text" name="ec2Rel"></label>
-          <label class="field full"><span>Phone</span><input type="tel" name="ec2Phone"></label>
-          <label class="field full"><span>Other adults allowed to pick up camper <span class="opt">(optional)</span></span><input type="text" name="pickup" placeholder="Names and phone numbers"></label>
+          <label class="field"><span>Name</span><input type="text" name="ec2Name" maxlength="80"></label>
+          <label class="field"><span>Relationship</span><input type="text" name="ec2Rel" maxlength="40"></label>
+          <label class="field full"><span>Phone</span><input type="tel" name="ec2Phone" maxlength="20"></label>
+          <div class="subhead">Pick-up</div>
+          <label class="field full"><span>Other adults allowed to pick up your camper <span class="opt">(optional)</span></span><input type="text" name="pickup" maxlength="200" placeholder="Names and phone numbers"></label>
         </div>
       </fieldset>
 
       <!-- 4. MEDICAL -->
-      <fieldset>
-        <legend>4 · Medical &amp; Health</legend>
-        <p class="help">This information is shared only with camp staff so we can keep your camper safe.</p>
+      <fieldset class="step" data-step="4" data-title="Medical">
+        <div class="step-title"><h2>Medical &amp; health</h2><span class="count">Step 4 of 6</span></div>
+        <p class="help">Shared only with camp staff, so coaches know how to keep your camper safe.</p>
 
-        <div class="grid">
-          <div class="full">
-            <div class="field req" style="font-weight:600;margin-bottom:.4rem">Does the camper have any allergies? (food, medication, insect, environmental)</div>
-            <div class="yn" data-reveal="allergyDetails">
-              <label><input type="radio" name="hasAllergies" value="No" required> No</label>
-              <label><input type="radio" name="hasAllergies" value="Yes"> Yes</label>
-            </div>
-            <div class="reveal" id="allergyDetails" style="margin-top:.7rem">
-              <label class="field"><span class="req">List allergies and reactions</span><textarea name="allergies" data-req-if="hasAllergies"></textarea></label>
-              <div style="margin-top:.7rem;font-weight:600">Does the camper carry an EpiPen?</div>
-              <div class="yn" style="margin-top:.4rem">
-                <label><input type="radio" name="epipen" value="No"> No</label>
-                <label><input type="radio" name="epipen" value="Yes"> Yes — will bring to camp</label>
-              </div>
+        <div class="q">
+          <div class="q-label req">Does your camper have any allergies? <span class="opt">(food, medicine, insect stings, etc.)</span></div>
+          <div class="yn" data-reveal="allergyDetails"><label><input type="radio" name="hasAllergies" value="No" required> No</label><label><input type="radio" name="hasAllergies" value="Yes"> Yes</label></div>
+          <div class="reveal" id="allergyDetails">
+            <label class="field"><span class="req">What are they, and what reaction happens?</span><textarea name="allergies" maxlength="500" data-req-if="hasAllergies"></textarea></label>
+            <div style="margin-top:.8rem;font-weight:600">Does your camper carry an EpiPen?</div>
+            <div class="choice-row">
+              <label class="choice"><input type="radio" name="epipen" value="No"> No</label>
+              <label class="choice"><input type="radio" name="epipen" value="Yes"> Yes, it will come to camp</label>
             </div>
           </div>
+        </div>
 
-          <div class="full">
-            <div class="field req" style="font-weight:600;margin-bottom:.4rem">Does the camper take any medications (daily or as needed)?</div>
-            <div class="yn" data-reveal="medDetails">
-              <label><input type="radio" name="hasMeds" value="No" required> No</label>
-              <label><input type="radio" name="hasMeds" value="Yes"> Yes</label>
-            </div>
-            <div class="reveal" id="medDetails" style="margin-top:.7rem">
-              <label class="field"><span class="req">Medication, dose, and when it is taken</span><textarea name="medications" data-req-if="hasMeds"></textarea></label>
-            </div>
+        <div class="q">
+          <div class="q-label req">Does your camper take any medication, daily or as needed?</div>
+          <div class="yn" data-reveal="medDetails"><label><input type="radio" name="hasMeds" value="No" required> No</label><label><input type="radio" name="hasMeds" value="Yes"> Yes</label></div>
+          <div class="reveal" id="medDetails">
+            <label class="field"><span class="req">Medication name, dose, and when it's taken</span><textarea name="medications" maxlength="500" data-req-if="hasMeds"></textarea></label>
           </div>
+        </div>
 
-          <div class="full">
-            <div class="field req" style="font-weight:600;margin-bottom:.4rem">Any medical conditions? (asthma, diabetes, seizures, heart condition, etc.)</div>
-            <div class="yn" data-reveal="condDetails">
-              <label><input type="radio" name="hasConditions" value="No" required> No</label>
-              <label><input type="radio" name="hasConditions" value="Yes"> Yes</label>
-            </div>
-            <div class="reveal" id="condDetails" style="margin-top:.7rem">
-              <label class="field"><span class="req">Describe the condition(s) and what staff should do</span><textarea name="conditions" data-req-if="hasConditions"></textarea></label>
-            </div>
+        <div class="q">
+          <div class="q-label req">Any medical conditions? <span class="opt">(asthma, diabetes, seizures, heart condition, etc.)</span></div>
+          <div class="yn" data-reveal="condDetails"><label><input type="radio" name="hasConditions" value="No" required> No</label><label><input type="radio" name="hasConditions" value="Yes"> Yes</label></div>
+          <div class="reveal" id="condDetails">
+            <label class="field"><span class="req">Describe the condition(s) and what staff should do</span><textarea name="conditions" maxlength="500" data-req-if="hasConditions"></textarea></label>
           </div>
+        </div>
 
-          <div class="full">
-            <div class="field req" style="font-weight:600;margin-bottom:.4rem">Any current or recent injuries, or a concussion in the past year?</div>
-            <div class="yn" data-reveal="injDetails">
-              <label><input type="radio" name="hasInjuries" value="No" required> No</label>
-              <label><input type="radio" name="hasInjuries" value="Yes"> Yes</label>
-            </div>
-            <div class="reveal" id="injDetails" style="margin-top:.7rem">
-              <label class="field"><span class="req">Describe the injury, date, and any activity restrictions</span><textarea name="injuries" data-req-if="hasInjuries"></textarea></label>
-            </div>
+        <div class="q">
+          <div class="q-label req">Any current or recent injury, or a concussion in the past year?</div>
+          <div class="yn" data-reveal="injDetails"><label><input type="radio" name="hasInjuries" value="No" required> No</label><label><input type="radio" name="hasInjuries" value="Yes"> Yes</label></div>
+          <div class="reveal" id="injDetails">
+            <label class="field"><span class="req">Describe the injury, when it happened, and any activity limits</span><textarea name="injuries" maxlength="500" data-req-if="hasInjuries"></textarea></label>
           </div>
+        </div>
 
+        <div class="grid" style="margin-top:1.2rem">
           <div class="subhead">Doctor &amp; insurance</div>
-          <label class="field"><span class="req">Primary care doctor</span><input type="text" name="doctor" required></label>
-          <label class="field"><span class="req">Doctor's phone</span><input type="tel" name="doctorPhone" required></label>
-          <label class="field"><span>Health insurance company <span class="opt">(optional)</span></span><input type="text" name="insurance"></label>
-          <label class="field"><span>Policy / member ID <span class="opt">(optional)</span></span><input type="text" name="policy"></label>
-          <label class="field full"><span>Anything else coaches should know? <span class="opt">(optional)</span></span><textarea name="notes" placeholder="Dietary needs, anxiety, glasses/contacts, etc."></textarea></label>
+          <label class="field"><span class="req">Primary care doctor</span><input type="text" name="doctor" required maxlength="80"></label>
+          <label class="field"><span class="req">Doctor's phone</span><input type="tel" name="doctorPhone" required maxlength="20"></label>
+          <label class="field"><span>Health insurance company <span class="opt">(optional)</span></span><input type="text" name="insurance" maxlength="80"></label>
+          <label class="field"><span>Policy / member ID <span class="opt">(optional)</span></span><input type="text" name="policy" maxlength="40"></label>
+          <label class="field full"><span>Anything else the coaches should know? <span class="opt">(optional)</span></span><textarea name="notes" maxlength="800" placeholder="Glasses/contacts, anxiety, dietary needs, etc."></textarea></label>
         </div>
       </fieldset>
 
       <!-- 5. WAIVER -->
-      <fieldset>
-        <legend>5 · Waiver &amp; Signature</legend>
-        <p class="help">Please read the waiver below. A parent or legal guardian must sign.</p>
-        <div class="waiver-text" id="waiverText" tabindex="0">
+      <fieldset class="step" data-step="5" data-title="Waiver">
+        <div class="step-title"><h2>Waiver &amp; signature</h2><span class="count">Step 5 of 6</span></div>
+        <p class="help">A parent or legal guardian must read and sign. Scroll inside the box to read the whole waiver.</p>
+        <div class="waiver-text" tabindex="0" aria-label="Camp waiver">
+          <h3>Astros Volleyball Camp — Waiver &amp; Release</h3>
           <p>The undersigned, being a parent or legal guardian of the child requesting camp admittance, does hereby affirm that the applicant is in good health and suffers no illness, disability, or condition that requires the taking of medication on a regular basis unless that condition is disclosed and approved. Furthermore, the undersigned has no knowledge of any reason the applicant cannot participate in vigorous physical activity.</p>
           <p>Participation in this sport/activity may involve risk or injury. As a parent/guardian/participant I am aware of these hazards and of the ability to participate. In consideration for participation in this program, I hereby for myself, my heirs, executors, and administrators waive and release all rights and claims against Todd Royce, The Astros Volleyball Camp, and Pinkerton Academy, from all losses, injury, damages, fees, and other expenses, arising out of or in connection with participation in the activity/sport. The above named cannot be responsible for any aggravation or injury caused as a result of pre-existing disabilities; including, but not limited to, allergies.</p>
           <p>The undersigned hereby expressly agrees to be responsible for any medical bills incurred in the treatment of any illness or accident. In the event of any such accident or injury, I hereby consent to allowing any of the camp supervisors to procure any medical treatment deemed advisable on behalf of my child or ward without prior consent. NO medical insurance is provided by Pinkerton Academy or The Astros Volleyball Camp.</p>
           <p>I understand that, as a condition of admittance as a camper, the undersigned, on behalf of all parents and guardians, and on behalf of the applicant, hereby release Pinkerton Academy, Todd Royce, The Astros Volleyball Camp, and all other employees or events of the Camp from any and all liability from injury or illness, mental, or physical, suffered by the camper during or related to camp, unless caused by willful act or gross negligence by the person or entity against whom the claim is made.</p>
-          <p>These are trying times and we are focused on giving your kids an opportunity to experience the camp atmosphere. The opportunity may come with the risk of COVID-19 exposure. By signing this form you agree and understand there are specific guidelines in place in order to participate in the camp and understand that even if coaches, trainers, and campers follow these guidelines, The Astros Volleyball Camp, Todd Royce, and Pinkerton Academy cannot guarantee that the camper will not contract COVID-19 while participating. Please know that by signing up for The Astros Volleyball Camp, you acknowledge there will be no refunds if a COVID-19 case arises during the camp session and we are forced to shut down the camp.</p>
         </div>
 
-        <label class="agree"><input type="checkbox" name="agreeWaiver" value="Yes" required> I have read and agree to the waiver and release of liability above.</label>
-        <label class="agree"><input type="checkbox" name="agreeMedical" value="Yes" required> I give permission for camp staff to obtain emergency medical treatment for my child if I cannot be reached.</label>
-        <label class="agree"><input type="checkbox" name="agreeAccurate" value="Yes" required> The medical and emergency information I provided is accurate and complete.</label>
+        <label class="agree"><input type="checkbox" name="agreeWaiver" value="Yes" required> <span>I have read and agree to the waiver and release of liability above.</span></label>
+        <label class="agree"><input type="checkbox" name="agreeMedical" value="Yes" required> <span>If I can't be reached, camp staff may get emergency medical treatment for my child.</span></label>
+        <label class="agree"><input type="checkbox" name="agreeAccurate" value="Yes" required> <span>The medical and emergency information I gave is accurate and complete.</span></label>
 
-        <div class="grid" style="margin-top:1rem">
-          <label class="field"><span class="req">Parent / guardian full name (printed)</span><input type="text" name="sigName" required></label>
+        <div class="grid" style="margin-top:1.1rem">
+          <label class="field"><span class="req">Parent / guardian full name</span><input type="text" name="sigName" required maxlength="80"></label>
           <label class="field"><span>Date</span><input type="text" name="sigDate" id="sigDate" readonly></label>
           <div class="full">
-            <div class="req" style="font-weight:600;margin-bottom:.35rem">Signature — draw with your finger or mouse</div>
+            <div class="req" style="font-weight:600;font-size:.92rem;margin-bottom:.35rem">Signature <span class="opt">— draw with your finger or mouse</span></div>
             <div class="sig-box" id="sigBox">
               <canvas id="sigPad" aria-label="Signature pad"></canvas>
               <div class="sig-line"></div><div class="sig-x">✕</div>
               <div class="sig-hint" id="sigHint">Sign here</div>
             </div>
-            <div class="sig-tools"><span>By signing, you agree this electronic signature is the same as a handwritten one.</span><button type="button" class="linkbtn" id="sigClear">Clear</button></div>
+            <div class="sig-tools"><span>Your electronic signature counts the same as a handwritten one.</span><button type="button" class="linkbtn" id="sigClear">Clear signature</button></div>
           </div>
         </div>
       </fieldset>
 
       <!-- 6. PAYMENT -->
-      <fieldset>
-        <legend>6 · Payment</legend>
-        <p class="help">Camp fee: <strong>$<span data-c="cost"></span></strong>. Choose how you will pay. Online payment links appear after you submit.</p>
+      <fieldset class="step" data-step="6" data-title="Payment">
+        <div class="step-title"><h2>Payment &amp; review</h2><span class="count">Step 6 of 6</span></div>
+        <p class="help">Camp fee: <strong>$<span data-c="cost"></span></strong>. Choose how you'll pay. If you pay online, payment buttons appear after you submit.</p>
         <div class="pay-options" id="payOptions"></div>
         <div class="check-box reveal" id="checkInfo">
-          <strong>Mail-in check:</strong> Make checks payable to <strong data-c="checkPayableTo"></strong> and write your camper's name on the memo line. Mail to:
+          Make your check payable to <strong data-c="checkPayableTo"></strong> and write your camper's name on the memo line. Mail it to:
           <address id="checkAddr"></address>
-          <strong style="color:#a8121a">Your check must be received within <span data-c="checkDays"></span> days of registering to hold your camper's spot.</strong>
+          <span class="due">Your check must be received within <span data-c="checkDays"></span> days of registering to hold your camper's spot.</span>
         </div>
+
+        <div class="review" id="review"></div>
       </fieldset>
 
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-      <div class="submit-row">
-        <button class="btn btn-red" type="submit" id="submitBtn">Submit Registration</button>
+      <div class="step-nav" id="stepNav">
+        <button type="button" class="btn btn-outline" id="backBtn">← Back</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-red" id="nextBtn">Next →</button>
+        <button type="submit" class="btn btn-red btn-lg" id="submitBtn">Submit Registration</button>
       </div>
+      <div class="secure-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Encrypted connection · Sent privately to the camp director</div>
     </form>
 
     <!-- CONFIRMATION -->
-    <div class="card confirm" id="confirm">
-      <svg class="big-check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#1f7a3d"/><path d="M24 43 l12 12 l24 -26" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="card confirm" id="confirm" tabindex="-1">
+      <svg class="big-check" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#17803d"/><path d="M24 43 l12 12 l24 -26" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <h2>You're registered!</h2>
       <p id="confirmMsg"></p>
       <div id="confirmPay"></div>
       <table class="summary-table" id="confirmTable"></table>
-      <p style="margin-top:1.5rem"><button class="btn btn-outline" type="button" onclick="window.print()">Print this page</button> <a class="btn btn-red" href="register.html">Register another camper</a></p>
+      <div class="actions">
+        <button class="btn btn-outline" type="button" id="printBtn">Print this page</button>
+        <a class="btn btn-outline" href="register.html">Register another camper</a>
+        <a class="btn btn-red" href="index.html">Back to camp info</a>
+      </div>
     </div>
-  </div>
+  </main>
 
   <footer>
-    <img src="images/astros-logo.png" alt="Astros">
-    <div><span data-c="campName"></span> · Pinkerton Academy · <span data-c="locationAddress"></span></div>
+    <div class="foot">
+      <div>
+        <img src="images/astros-logo.png" alt="Astros">
+        <p style="margin:0">Astros Volleyball Camp at Pinkerton Academy.</p>
+      </div>
+      <div>
+        <h4>Camp</h4>
+        <ul><li><a href="index.html#details">Details</a></li><li><a href="index.html#faq">FAQ</a></li><li><a href="register.html">Register</a></li></ul>
+      </div>
+      <div>
+        <h4>Location</h4>
+        <ul><li>Pinkerton Academy Fieldhouse</li><li data-c="locationAddress"></li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom">© <span data-c="year"></span> Astros Volleyball Camp · Pinkerton Academy</div>
   </footer>
 
   <script src="common.js"></script>

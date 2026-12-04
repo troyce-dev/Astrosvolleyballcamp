@@ -1,12 +1,12 @@
 # Astros Volleyball Camp website — setup guide
 
 The site has two pages:
-- **About** (`index.html`): camp details, what to bring, the t-shirt offer, FAQ
-- **Register** (`register.html`): camper info, parents, emergency contacts, medical, waiver with an electronic signature, and payment choice
+- **About** (`index.html`): camp details, what to bring, the 3 registration steps, the t-shirt offer, FAQ
+- **Register** (`register.html`): a guided 6-step form (Camper → Parent → Emergency → Medical → Waiver & signature → Payment & review), with Next/Back buttons and a progress bar
 
 Each registration goes into **your Google Sheet**. Signatures are saved as images in your Google Drive, and the sheet links to each one. You and the parent each get an email.
 
-**Every year, edit only `config.js`:** dates, cost, t-shirt deadline, Apps Script URL, and payment links.
+**Every year, edit only `config.js`:** dates, cost, t-shirt deadline, Apps Script URL, and payment links. If you change the cost, the check address, or the t-shirt deadline, also change the matching settings at the top of `google-apps-script/Code.gs`; those are used in the confirmation emails.
 
 ---
 
@@ -46,15 +46,15 @@ While `scriptUrl` is empty, the form runs in **preview mode**. It works, but sav
 
 ## Step 4: Online payments (PayPal, Venmo, Apple Pay)
 
-**First, check with Pinkerton's business office.** Many schools require camp money to go into a school account rather than a personal one. Ask whose name the accounts should be in, and who checks should be made out to. Update `checkPayableTo` in `config.js` to match.
+**First, check with Pinkerton's business office.** Many schools require camp money to go into a school account rather than a personal one. Checks are currently set to be made out to **Todd Royce** (`checkPayableTo` in `config.js`).
 
 Each payment button only appears on the site once you paste a link into `config.js`. Leave any of them blank to hide it.
 
-| Method | What you need | What to paste in `config.js` | Approx. fee on $40 |
+| Method | What you need | What to paste in `config.js` | Approx. fee on $75 |
 |---|---|---|---|
-| **PayPal** | A free **PayPal Business** account. Go to *Pay & Get Paid → PayPal buttons / Payment links*, create a **$40 "Volleyball Camp"** link, and turn on a "note to seller" or customer-info field. A PayPal.me link also works, with the amount on the end: `https://paypal.me/YourName/40`. | `paypalLink` | ~$1.90 |
-| **Venmo** | A **Venmo business profile** (in the Venmo app: Me → switch profile → Create business profile). Venmo's rules don't allow taking business payments on a personal profile. | `venmoUsername` (no @) | ~$0.86 (1.9% + 10¢) |
-| **Card + Apple Pay + Google Pay** | Apple Pay can't send money to you directly. It works through a payment processor. The easiest is a **Stripe Payment Link** (stripe.com → Payment Links → New → $40 product, and add a custom field for "Camper name"). **Square** (Online Checkout → Payment link) works too. Both show Apple Pay automatically on iPhone and Safari. | `cardLink` | ~$1.46 (2.9% + 30¢) |
+| **PayPal** | A free **PayPal Business** account. Go to *Pay & Get Paid → PayPal buttons / Payment links*, create a **$75 "Volleyball Camp"** link, and turn on a "note to seller" or customer-info field. A PayPal.me link also works, with the amount on the end: `https://paypal.me/YourName/75`. | `paypalLink` | ~$3.10 |
+| **Venmo** | A **Venmo business profile** (in the Venmo app: Me → switch profile → Create business profile). Venmo's rules don't allow taking business payments on a personal profile. | `venmoUsername` (no @) | ~$1.53 (1.9% + 10¢) |
+| **Card + Apple Pay + Google Pay** | Apple Pay can't send money to you directly. It works through a payment processor. The easiest is a **Stripe Payment Link** (stripe.com → Payment Links → New → $75 product, and add a custom field for "Camper name"). **Square** (Online Checkout → Payment link) works too. Both show Apple Pay automatically on iPhone and Safari. | `cardLink` | ~$2.48 (2.9% + 30¢) |
 
 Fees change, so check each provider's current pricing.
 
@@ -66,13 +66,14 @@ Fees change, so check each provider's current pricing.
 
 ---
 
-## Step 5: Put the site online
+## Step 5: Put the site online (GitHub Pages)
 
-The website is just the files in this folder. Free options:
+1. Go to the repository's **Settings → Pages**.
+2. Set **Source** to **Deploy from a branch**, **Branch** to `main` and folder `/ (root)`, then click **Save**.
+3. After a minute or two the site is live at **https://troyce-dev.github.io/Astrosvolleyballcamp/**.
+4. Make sure **Enforce HTTPS** is checked on that same page.
 
-- **Netlify Drop** (easiest): go to **app.netlify.com/drop** and drag in the whole `vball-camp` folder. You get a link right away. A free account lets you update it later.
-- **GitHub Pages**: upload the folder to a GitHub repository and turn on Pages.
-- **Pinkerton's web team** may be able to host it on the school site.
+To change a setting later, open `config.js` on GitHub, click the pencil icon, edit, and click **Commit changes**. The live site updates in a minute or two.
 
 ## Each new season
 
@@ -80,9 +81,24 @@ The website is just the files in this folder. Free options:
 2. In the sheet, rename the **Registrations** tab (for example, "2027"). The script makes a fresh tab automatically.
 3. Re-upload the site.
 
-## Privacy note
+## Security & privacy
 
-The sheet and the signature folder hold medical information about minors. Keep both **private**. Share them only with coaches who need them, and don't use "anyone with the link" sharing.
+**What protects your data**
+- **The Google Sheet is never public.** The web app can only *add* rows. It has no code that reads the sheet back out, so someone holding the web-app URL can't use it to see registrations. Only Google accounts you share the sheet with can open it.
+- **Signatures** go into a private Drive folder that only you can open.
+- **Encrypted in transit.** GitHub Pages and Google both use HTTPS.
+- **The server re-checks everything.** Someone could tamper with the page in their own browser. So the script checks required fields, allowed values (grade, payment method), lengths and the signature itself. It ignores unexpected fields and decides the free-shirt status on its own.
+- **Spreadsheet formula injection is blocked.** Text starting with `=`, `+`, `-` or `@` is stored as plain text, not run as a formula.
+- **Spam and abuse protection:** a hidden bot trap, a limit of 60 registrations per hour, and names in emails are stripped of links so nobody can use your form to send phishing emails.
+- **Nobody else can change the website.** The repository is public, so anyone can *view* the code, but only you can change it.
+
+**What you need to do**
+1. **Never share the sheet or the signature folder with "Anyone with the link."** Share only with specific coaches.
+2. **Turn on 2-step verification** on your Google account and your GitHub account. These are the keys to everything.
+3. **Never put passwords or API keys in `config.js`.** The repository is public. Payment links and your Venmo username are fine there, because they're meant to be public.
+4. **Check payment amounts.** A person could edit the Venmo link in their own browser to send less. Fixed-price PayPal or Stripe links can't be changed this way. Tick **PAID?** only after you see the full $75.
+5. **Expect the odd fake registration.** Anyone can submit the form, like any public sign-up form. They can't see or change other people's registrations, though. If you see a junk row, delete it.
+6. After camp, think about deleting or archiving medical information you no longer need.
 
 ## Files
 

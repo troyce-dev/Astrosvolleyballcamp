@@ -4,12 +4,20 @@
   var d = new Date(C.shirtDeadline + "T00:00:00");
   C.shirtDeadlinePretty = isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   C.checkMailInline = (C.checkMailTo || []).join(", ");
-  C.contactEmailLink = C.contactEmail ? ' — <a href="mailto:' + C.contactEmail + '">' + C.contactEmail + "</a>" : "";
+  C.gradesLower = (C.grades || "").replace(/^Girls/, "girls");
 
   document.querySelectorAll("[data-c]").forEach(function (el) {
     var k = el.getAttribute("data-c");
-    if (C[k] === undefined) return;
-    if (k === "contactEmailLink") el.innerHTML = C[k];
-    else el.textContent = C[k];
+    if (k === "contactEmailLink") {
+      if (C.contactEmail) {
+        el.appendChild(document.createTextNode(" at "));
+        var a = document.createElement("a");
+        a.href = "mailto:" + C.contactEmail;
+        a.textContent = C.contactEmail;
+        el.appendChild(a);
+      }
+      return;
+    }
+    if (C[k] !== undefined) el.textContent = C[k];
   });
 })();

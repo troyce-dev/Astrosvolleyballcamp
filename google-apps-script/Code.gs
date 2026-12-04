@@ -1,19 +1,35 @@
 /**
  * Astros Volleyball Camp — registration receiver
  * Paste this into Extensions > Apps Script in your Google Sheet. See SETUP.md.
+ *
+ * Security notes:
+ *  - This web app can ONLY add new rows. There is no code here that reads the
+ *    sheet back out, so the public URL cannot be used to view registrations.
+ *  - Everything sent from the website is re-checked here (required fields,
+ *    lengths, allowed values), because a browser can be tampered with.
  */
 
 var SHEET_NAME = 'Registrations';
 var SIGNATURE_FOLDER = 'Volleyball Camp Signatures';
 var CAMP_NAME = 'Astros Volleyball Camp';
-var CAMP_COST = 40;
+var CAMP_COST = 75;
 var CHECK_DAYS = 14;
-var SEND_PARENT_EMAIL = true;   // confirmation email to the parent
-var SEND_COACH_EMAIL = true;    // notification email to you for each registration
+var CHECK_PAYABLE_TO = 'Todd Royce';
+var CHECK_ADDRESS = 'Todd Royce, Pinkerton Academy, 5 Pinkerton St., Derry, NH 03038';
+var SHIRT_DEADLINE = '2027-05-01';     // free shirt if registered BEFORE this date (keep in sync with config.js)
+var SEND_PARENT_EMAIL = true;          // confirmation email to the parent
+var SEND_COACH_EMAIL = true;           // notification email to you for each registration
+var MAX_PER_HOUR = 60;                 // flood protection: max registrations accepted per hour
+
+var PAY_METHODS = ['PayPal', 'Venmo', 'Card / Apple Pay', 'Mail-in check'];
+var REQUIRED = ['camperFirst', 'camperLast', 'dob', 'grade', 'school', 'street', 'town', 'state', 'zip', 'shirtSize',
+  'p1Name', 'p1Rel', 'p1Phone', 'p1Email', 'ec1Name', 'ec1Rel', 'ec1Phone',
+  'hasAllergies', 'hasMeds', 'hasConditions', 'hasInjuries', 'doctor', 'doctorPhone',
+  'agreeWaiver', 'agreeMedical', 'agreeAccurate', 'sigName', 'payMethod', 'signature'];
 
 // Column order in the sheet: [Header, key in submitted data or a function]
 var COLUMNS = [
-  ['Timestamp',               function (d) { return new Date(); }],
+  ['Timestamp',               function () { return new Date(); }],
   ['Reg ID',                  'regId'],
   ['Payment Method',          'payMethod'],
   ['PAID?',                   function () { return false; }],          // becomes a checkbox
@@ -25,7 +41,7 @@ var COLUMNS = [
   ['School',                  'school'],
   ['Experience',              'experience'],
   ['T-Shirt Size',            'shirtSize'],
-  ['Free Shirt (before deadline)?', 'shirtEligible'],
+  ['Free Shirt?',             'shirtEligible'],
   ['Street',                  'street'],
   ['Town',                    'town'],
   ['State',                   'state'],
@@ -60,7 +76,7 @@ var COLUMNS = [
   ['Agreed to Waiver',        'agreeWaiver'],
   ['Medical Treatment Consent','agreeMedical'],
   ['Info Accurate',           'agreeAccurate'],
-  ['Signed By (printed)',     'sigName'],
+  ['Signed By',               'sigName'],
   ['Signature Date',          'sigDate'],
   ['Signature Image',         '__signatureLink']
 ];
@@ -72,74 +88,119 @@ function setup() {
   Logger.log('Ready. Sheet: ' + sheet.getParent().getUrl());
 }
 
+/** The public URL only ever says "running". It never returns registration data. */
 function doGet() {
-  return json_({ ok: true, message: CAMP_NAME + ' registration endpoint is running.' });
+  return json_({ ok: true });
 }
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  if (!lock.tryLock(30000)) return json_({ ok: false, error: 'Busy, please try again' });
   try {
-    var d = JSON.parse(e.postData.contents);
-    if (d.website) return json_({ ok: true });  // honeypot
+    if (!e || !e.postData || e.postData.contents.length > 400000) return json_({ ok: false, error: 'Invalid request' });
+    var raw = JSON.parse(e.postData.contents);
+    if (raw.website) return json_({ ok: true });  // honeypot: bots fill hidden field
 
-    // Save signature image to Drive
-    d.__signatureLink = '';
-    if (d.signature && d.signature.indexOf('data:image/png;base64,') === 0) {
-      var bytes = Utilities.base64Decode(d.signature.split(',')[1]);
-      var name = (d.camperLast + '_' + d.camperFirst + '_' + d.regId + '_signature.png').replace(/[^\w.-]+/g, '_');
-      var file = getFolder_().createFile(Utilities.newBlob(bytes, 'image/png', name));
-      d.__signatureLink = file.getUrl();
-    }
+    if (!underRateLimit_()) return json_({ ok: false, error: 'Too many registrations right now. Please try again later.' });
+
+    var d = clean_(raw);
+    var problem = validate_(d);
+    if (problem) return json_({ ok: false, error: problem });
+
+    // Values the server decides (never trust the browser for these)
+    d.shirtEligible = new Date() < new Date(SHIRT_DEADLINE + 'T00:00:00') ? 'Yes' : 'No';
+    d.sigDate = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'M/d/yyyy');
+    if (!/^AVC-[A-Z0-9]{5}$/.test(d.regId)) d.regId = 'AVC-' + Utilities.getUuid().slice(0, 5).toUpperCase();
+
+    // Save signature image to your private Drive folder
+    var bytes = Utilities.base64Decode(raw.signature.split(',')[1]);
+    var name = (d.camperLast + '_' + d.camperFirst + '_' + d.regId + '_signature.png').replace(/[^\w.-]+/g, '_');
+    d.__signatureLink = getFolder_().createFile(Utilities.newBlob(bytes, 'image/png', name)).getUrl();
 
     var sheet = getSheet_();
-    var row = COLUMNS.map(function (c) {
-      var v = typeof c[1] === 'function' ? c[1](d) : (d[c[1]] || '');
-      // stop spreadsheet formula injection
-      if (typeof v === 'string' && /^[=+\-@]/.test(v)) v = "'" + v;
-      return v;
-    });
-    sheet.appendRow(row);
+    sheet.appendRow(COLUMNS.map(function (c) { return typeof c[1] === 'function' ? c[1](d) : (d[c[1]] || ''); }));
     var r = sheet.getLastRow();
     sheet.getRange(r, colOf_('PAID?')).insertCheckboxes();
-    var link = d.__signatureLink;
-    if (link) sheet.getRange(r, colOf_('Signature Image')).setFormula('=HYPERLINK("' + link + '","View signature")');
-    // Highlight medical flags so they stand out
+    sheet.getRange(r, colOf_('Signature Image')).setFormula('=HYPERLINK("' + d.__signatureLink + '","View signature")');
     ['Allergies?', 'Medications?', 'Medical Conditions?', 'Injuries/Concussion?'].forEach(function (h) {
-      var cell = sheet.getRange(r, colOf_(h));
-      if (cell.getValue() === 'Yes') cell.setBackground('#ffd6d6').setFontWeight('bold');
+      if (d[COLUMNS[colOf_(h) - 1][1]] === 'Yes') sheet.getRange(r, colOf_(h)).setBackground('#ffd6d6').setFontWeight('bold');
     });
 
     try { sendEmails_(d); } catch (err) { Logger.log('Email failed: ' + err); }
-
     return json_({ ok: true, regId: d.regId });
   } catch (err) {
-    return json_({ ok: false, error: String(err) });
+    Logger.log(err);
+    return json_({ ok: false, error: 'Something went wrong saving your registration' });
   } finally {
     lock.releaseLock();
   }
 }
 
+/* ---------- validation ---------- */
+
+// Keep only the fields we expect, trim them, cap their length, and block spreadsheet formulas.
+function clean_(raw) {
+  var keys = COLUMNS.map(function (c) { return c[1]; }).filter(function (k) { return typeof k === 'string' && k.indexOf('__') !== 0; });
+  var d = {};
+  keys.forEach(function (k) {
+    var v = raw[k] == null ? '' : String(raw[k]);
+    v = v.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').trim().slice(0, 800);
+    if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;          // stop formula injection into the sheet
+    d[k] = v;
+  });
+  d.signature = validSignature_(raw.signature) ? 'ok' : '';
+  return d;
+}
+
+function validate_(d) {
+  for (var i = 0; i < REQUIRED.length; i++) if (!d[REQUIRED[i]]) return 'Missing required field: ' + REQUIRED[i];
+  if (PAY_METHODS.indexOf(d.payMethod) < 0) return 'Invalid payment method';
+  if (['6', '7', '8', '9', '10'].indexOf(d.grade) < 0) return 'Invalid grade';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.p1Email)) return 'Invalid email';
+  ['hasAllergies', 'hasMeds', 'hasConditions', 'hasInjuries'].forEach(function (k) { if (d[k] !== 'Yes' && d[k] !== 'No') d[k] = 'Yes'; });
+  if (d.agreeWaiver !== 'Yes' || d.agreeMedical !== 'Yes' || d.agreeAccurate !== 'Yes') return 'Waiver must be accepted';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.dob)) return 'Invalid date of birth';
+  return '';
+}
+
+function validSignature_(s) {
+  return typeof s === 'string' && s.indexOf('data:image/png;base64,') === 0 && s.length < 350000;
+}
+
+function underRateLimit_() {
+  var cache = CacheService.getScriptCache();
+  var key = 'count_' + Utilities.formatDate(new Date(), 'UTC', 'yyyyMMddHH');
+  var n = Number(cache.get(key) || 0) + 1;
+  cache.put(key, String(n), 3700);
+  return n <= MAX_PER_HOUR;
+}
+
+// Names going into emails: letters, spaces and common punctuation only (no links)
+function safeName_(s) { return String(s || '').replace(/[^A-Za-zÀ-ÿ' .\-]/g, '').slice(0, 60); }
+
+/* ---------- emails ---------- */
 function sendEmails_(d) {
-  var camper = d.camperFirst + ' ' + d.camperLast;
+  var camper = safeName_(d.camperFirst) + ' ' + safeName_(d.camperLast);
   var due = new Date(); due.setDate(due.getDate() + CHECK_DAYS);
   var dueStr = Utilities.formatDate(due, Session.getScriptTimeZone(), 'EEEE, MMMM d');
 
-  if (SEND_PARENT_EMAIL && d.p1Email) {
+  if (SEND_PARENT_EMAIL && MailApp.getRemainingDailyQuota() > 5) {
     var payLine = d.payMethod === 'Mail-in check'
-      ? 'You chose to mail a check for $' + CAMP_COST + '. Your check must be RECEIVED by ' + dueStr + ' to hold ' + d.camperFirst + "'s spot."
-      : 'You chose to pay by ' + d.payMethod + '. If you have not completed your $' + CAMP_COST + ' payment yet, please return to the registration confirmation page or contact us.';
+      ? 'You chose to mail a check for $' + CAMP_COST + ', payable to ' + CHECK_PAYABLE_TO + '. Mail it to: ' + CHECK_ADDRESS +
+        '.\nYour check must be RECEIVED by ' + dueStr + ' to hold your camper\'s spot.'
+      : 'You chose to pay by ' + d.payMethod + '. If you have not finished your $' + CAMP_COST + ' payment yet, please do so soon.';
     MailApp.sendEmail({
       to: d.p1Email,
-      subject: CAMP_NAME + ' — registration received for ' + camper,
+      subject: CAMP_NAME + ': registration received for ' + camper,
+      name: CAMP_NAME,
       body:
-        'Hi ' + d.p1Name + ',\n\n' +
-        'Thank you for registering ' + camper + ' for the ' + CAMP_NAME + '!\n\n' +
+        'Hello ' + safeName_(d.p1Name) + ',\n\n' +
+        'Thank you for registering ' + camper + ' for the ' + CAMP_NAME + '.\n\n' +
         'Registration ID: ' + d.regId + '\n' +
         'T-shirt size: ' + d.shirtSize + (d.shirtEligible === 'Yes' ? ' (free camp shirt included)' : '') + '\n' +
-        'Waiver signed by: ' + d.sigName + ' on ' + d.sigDate + '\n\n' +
+        'Waiver signed by: ' + safeName_(d.sigName) + ' on ' + d.sigDate + '\n\n' +
         payLine + '\n\n' +
-        'Remember to bring a water bottle!\n\nSee you at camp,\nAstros Volleyball'
+        'Please remember to bring a water bottle each day.\n\nSee you at camp,\nAstros Volleyball'
     });
   }
 
@@ -151,9 +212,9 @@ function sendEmails_(d) {
     if (d.hasInjuries === 'Yes') flags.push('INJURIES: ' + d.injuries);
     MailApp.sendEmail({
       to: Session.getEffectiveUser().getEmail(),
-      subject: 'New camp registration: ' + camper + ' (grade ' + d.grade + ') — ' + d.payMethod,
+      subject: 'New camp registration: ' + camper + ' (grade ' + d.grade + '), ' + d.payMethod,
       body:
-        camper + ' — grade ' + d.grade + ', ' + d.school + '\n' +
+        camper + ', grade ' + d.grade + ', ' + d.school + '\n' +
         'Parent: ' + d.p1Name + ' ' + d.p1Phone + ' ' + d.p1Email + '\n' +
         'Emergency: ' + d.ec1Name + ' (' + d.ec1Rel + ') ' + d.ec1Phone + '\n' +
         'Shirt: ' + d.shirtSize + ' | Free shirt: ' + d.shirtEligible + '\n' +
@@ -171,9 +232,8 @@ function getSheet_() {
   if (sheet.getLastRow() === 0) {
     var headers = COLUMNS.map(function (c) { return c[0]; });
     sheet.appendRow(headers);
-    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e11b22').setFontColor('#ffffff');
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#d7141c').setFontColor('#ffffff');
     sheet.setFrozenRows(1);
-    sheet.setFrozenColumns(0);
     sheet.getRange('A:A').setNumberFormat('m/d/yyyy h:mm am/pm');
     sheet.getRange(1, colOf_('Check Due By'), sheet.getMaxRows(), 1).setNumberFormat('m/d/yyyy');
   }
