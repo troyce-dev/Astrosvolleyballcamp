@@ -25,7 +25,7 @@ var PAY_METHODS = ['PayPal', 'Venmo', 'Card / Apple Pay', 'Mail-in check'];
 var REQUIRED = ['planPinkerton', 'camperFirst', 'camperLast', 'dob', 'grade', 'school', 'street', 'town', 'state', 'zip', 'shirtSize',
   'p1Name', 'p1Rel', 'p1Phone', 'p1Email', 'ec1Name', 'ec1Rel', 'ec1Phone',
   'hasAllergies', 'hasMeds', 'hasConditions', 'hasInjuries', 'doctor', 'doctorPhone',
-  'agreeWaiver', 'agreeMedical', 'agreeAccurate', 'sigName', 'payMethod', 'signature'];
+  'agreeWaiver', 'agreeMedical', 'agreeAccurate', 'agreeRefund', 'sigName', 'payMethod', 'signature'];
 
 // Column order in the sheet: [Header, key in submitted data or a function]
 var COLUMNS = [
@@ -77,6 +77,7 @@ var COLUMNS = [
   ['Agreed to Waiver',        'agreeWaiver'],
   ['Medical Treatment Consent','agreeMedical'],
   ['Info Accurate',           'agreeAccurate'],
+  ['No-Refund Policy Agreed', 'agreeRefund'],
   ['Signed By',               'sigName'],
   ['Signature Date',          'sigDate'],
   ['Signature Image',         '__signatureLink']
@@ -159,10 +160,10 @@ function validate_(d) {
   for (var i = 0; i < REQUIRED.length; i++) if (!d[REQUIRED[i]]) return 'Missing required field: ' + REQUIRED[i];
   if (d.planPinkerton !== 'Yes') return 'This camp is only for students planning to attend Pinkerton Academy';
   if (PAY_METHODS.indexOf(d.payMethod) < 0) return 'Invalid payment method';
-  if (['6', '7', '8', '9'].indexOf(d.grade) < 0) return 'Invalid grade';
+  if (['5', '6', '7', '8', '9'].indexOf(d.grade) < 0) return 'Invalid grade';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.p1Email)) return 'Invalid email';
   ['hasAllergies', 'hasMeds', 'hasConditions', 'hasInjuries'].forEach(function (k) { if (d[k] !== 'Yes' && d[k] !== 'No') d[k] = 'Yes'; });
-  if (d.agreeWaiver !== 'Yes' || d.agreeMedical !== 'Yes' || d.agreeAccurate !== 'Yes') return 'Waiver must be accepted';
+  if (d.agreeWaiver !== 'Yes' || d.agreeMedical !== 'Yes' || d.agreeAccurate !== 'Yes' || d.agreeRefund !== 'Yes') return 'Waiver must be accepted';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.dob)) return 'Invalid date of birth';
   return '';
 }
@@ -233,8 +234,16 @@ function sendEmails_(d) {
 function getSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  var headers = COLUMNS.map(function (c) { return c[0]; });
+  if (sheet.getLastRow() > 0) {
+    // Keep the header row in step with COLUMNS if columns were added in an update
+    var current = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    if (current.join('|') !== headers.join('|')) {
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers])
+        .setFontWeight('bold').setBackground('#d7141c').setFontColor('#ffffff');
+    }
+  }
   if (sheet.getLastRow() === 0) {
-    var headers = COLUMNS.map(function (c) { return c[0]; });
     sheet.appendRow(headers);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#d7141c').setFontColor('#ffffff');
     sheet.setFrozenRows(1);

@@ -9,7 +9,7 @@ window.CAMP = {
   time: "5:00 – 8:00 pm",
   location: "Pinkerton Academy Fieldhouse",
   locationAddress: "5 Pinkerton St., Derry, NH 03038",
-  grades: "Girls entering grades 6–9",
+  grades: "Girls entering grades 5–9",
   cost: 75,                                // dollars
   director: "Todd Royce",
   contactEmail: "troyce@pinkertonacademy.org",                        // <-- EDIT: email shown to parents for questions (optional)
@@ -23,8 +23,8 @@ window.CAMP = {
   checkMailTo: ["Todd Royce", "Pinkerton Academy", "5 Pinkerton St.", "Derry, NH 03038"],
   checkDays: 14,                           // check must be RECEIVED within this many days
 
-  // Google Apps Script Web App URL (https://script.google.com/macros/s/AKfycbzRDzIchRtiRpZDdDjA9TUasXgnM9mqPKf2uHRlBwctct9ICR48HwrrGJmkv_q1mVPfEQ/exec)
-  scriptUrl: "",                           // <-- EDIT: paste your /exec URL here
+  // Google Apps Script Web App URL (see SETUP.md, Step 2)
+  scriptUrl: "https://script.google.com/macros/s/AKfycbzRDzIchRtiRpZDdDjA9TUasXgnM9mqPKf2uHRlBwctct9ICR48HwrrGJmkv_q1mVPfEQ/exec",
 
   // ---- Online payment links (see SETUP.md, Step 4). Leave "" to hide a button. ----
   paypalLink: "",      // e.g. "https://www.paypal.com/ncp/payment/XXXXXXX"  or  "https://paypal.me/YourName/75"
