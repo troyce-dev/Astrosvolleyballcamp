@@ -50,6 +50,16 @@
       <!-- 1. CAMPER -->
       <fieldset class="step" data-step="1" data-title="Camper">
         <div class="step-title"><h2>Camper information</h2><span class="count">Step 1 of 6</span></div>
+        <div class="q eligibility">
+          <div class="q-label req">Is your camper planning to attend Pinkerton Academy? <span class="opt">(or already attending)</span></div>
+          <div class="yn" id="eligYN"><label><input type="radio" name="planPinkerton" value="Yes" required> Yes</label><label><input type="radio" name="planPinkerton" value="No"> No</label></div>
+          <div class="inelig" id="ineligMsg" role="alert">
+            <strong>Sorry, your camper is not eligible for this camp.</strong>
+            The Astros Volleyball Camp is only for students planning to attend Pinkerton Academy. Thank you for your interest!
+            <div style="margin-top:.8rem"><a class="btn btn-outline" href="index.html">Back to camp info</a></div>
+          </div>
+        </div>
+        <div id="camperFields" class="camper-fields">
         <div class="grid">
           <label class="field"><span class="req">First name</span><input type="text" name="camperFirst" required maxlength="50" autocomplete="off"></label>
           <label class="field"><span class="req">Last name</span><input type="text" name="camperLast" required maxlength="50" autocomplete="off"></label>
@@ -75,6 +85,7 @@
             <select name="shirtSize" id="shirtSize" required><option value="">Select size</option></select>
           </label>
           <div class="full"><div class="shirt-note" id="shirtNote"></div></div>
+        </div>
         </div>
       </fieldset>
 

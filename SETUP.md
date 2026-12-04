@@ -17,7 +17,19 @@ Each registration goes into **your Google Sheet**. Signatures are saved as image
 3. Delete what's in the editor. Paste in the contents of `google-apps-script/Code.gs` and click 💾 **Save**.
 4. In the function dropdown at the top, choose **`setup`** and click **▶ Run**.
 5. Google asks for permission. Click **Review permissions**, choose your account, then **Allow**. If you see "Google hasn't verified this app," click **Advanced → Go to (project name)**. This is your own script, so it's safe.
-6. Go back to the sheet. A red header row now sits on a **Registrations** tab.
+6. The **Execution log** at the bottom of the editor prints two links: your **Registrations sheet** and your **Signatures folder**. Bookmark both.
+7. Go back to the sheet. A red header row now sits on a **Registrations** tab.
+
+### Where is my data?
+
+Neither the sheet nor the folder exists until you do the steps above. They're created **in your own Google Drive**, so only you can open them.
+
+| What | Where to find it |
+|---|---|
+| **Google Sheet** (all registrations, one row per camper) | The sheet you created in step 1, in **My Drive** at drive.google.com, under the name you gave it (for example *Volleyball Camp 2027 Registrations*). The **Registrations** tab holds the data. Every "New camp registration" email also links to it. |
+| **Signatures folder** (one PNG image per waiver) | **My Drive → Volleyball Camp Signatures**, created automatically by `setup`. Each file is named *Last_First_RegID_signature.png*. The **Signature Image** column in the sheet links to each one. |
+
+Use your **Pinkerton Google account** if you want the data in your school Drive, but see the warning in Step 2 first.
 
 ## Step 2: Publish the script as a web app
 

@@ -23,6 +23,19 @@
 
   document.getElementById("sigDate").value = today.toLocaleDateString("en-US");
 
+  /* ---------- Eligibility gate: must plan to attend Pinkerton ---------- */
+  var eligible = null;
+  document.getElementById("eligYN").addEventListener("change", function (e) {
+    eligible = e.target.value === "Yes";
+    document.getElementById("ineligMsg").classList.toggle("show", !eligible);
+    document.getElementById("camperFields").classList.toggle("show", eligible);
+    nextBtn.style.display = eligible ? "" : "none";
+    errBox.classList.remove("show");
+    steps[0].querySelectorAll(".invalid").forEach(function (el) { el.classList.remove("invalid"); });
+    progressItems.forEach(function (li, i) { if (i > 0 && !eligible) li.classList.remove("done"); });
+    if (!eligible) furthest = 1;
+  });
+
   /* ---------- Yes/No reveal ---------- */
   document.querySelectorAll("[data-reveal]").forEach(function (group) {
     var target = document.getElementById(group.getAttribute("data-reveal"));
@@ -141,6 +154,11 @@
   }
   function validateStep(n) {
     var step = steps[n - 1], bad = [];
+    if (n === 1 && eligible === false) {
+      errBox.textContent = "This camp is only for students planning to attend Pinkerton Academy.";
+      errBox.classList.add("show");
+      return false;
+    }
     step.querySelectorAll("input[required], select[required], textarea[required]").forEach(function (el) {
       var ok;
       if (el.type === "radio") ok = !!step.querySelector('input[name="' + el.name + '"]:checked');

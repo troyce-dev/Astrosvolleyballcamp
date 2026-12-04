@@ -22,7 +22,7 @@ var SEND_COACH_EMAIL = true;           // notification email to you for each reg
 var MAX_PER_HOUR = 60;                 // flood protection: max registrations accepted per hour
 
 var PAY_METHODS = ['PayPal', 'Venmo', 'Card / Apple Pay', 'Mail-in check'];
-var REQUIRED = ['camperFirst', 'camperLast', 'dob', 'grade', 'school', 'street', 'town', 'state', 'zip', 'shirtSize',
+var REQUIRED = ['planPinkerton', 'camperFirst', 'camperLast', 'dob', 'grade', 'school', 'street', 'town', 'state', 'zip', 'shirtSize',
   'p1Name', 'p1Rel', 'p1Phone', 'p1Email', 'ec1Name', 'ec1Rel', 'ec1Phone',
   'hasAllergies', 'hasMeds', 'hasConditions', 'hasInjuries', 'doctor', 'doctorPhone',
   'agreeWaiver', 'agreeMedical', 'agreeAccurate', 'sigName', 'payMethod', 'signature'];
@@ -34,6 +34,7 @@ var COLUMNS = [
   ['Payment Method',          'payMethod'],
   ['PAID?',                   function () { return false; }],          // becomes a checkbox
   ['Check Due By',            function (d) { if (d.payMethod !== 'Mail-in check') return ''; var x = new Date(); x.setDate(x.getDate() + CHECK_DAYS); return x; }],
+  ['Plans to Attend Pinkerton', 'planPinkerton'],
   ['Camper First',            'camperFirst'],
   ['Camper Last',             'camperLast'],
   ['DOB',                     'dob'],
@@ -84,8 +85,10 @@ var COLUMNS = [
 /** Run this once from the editor (Run ▶ setup) to create the sheet and grant permissions. */
 function setup() {
   var sheet = getSheet_();
-  getFolder_();
-  Logger.log('Ready. Sheet: ' + sheet.getParent().getUrl());
+  var folder = getFolder_();
+  Logger.log('READY!');
+  Logger.log('Registrations sheet: ' + sheet.getParent().getUrl());
+  Logger.log('Signatures folder:   ' + folder.getUrl());
 }
 
 /** The public URL only ever says "running". It never returns registration data. */
@@ -154,6 +157,7 @@ function clean_(raw) {
 
 function validate_(d) {
   for (var i = 0; i < REQUIRED.length; i++) if (!d[REQUIRED[i]]) return 'Missing required field: ' + REQUIRED[i];
+  if (d.planPinkerton !== 'Yes') return 'This camp is only for students planning to attend Pinkerton Academy';
   if (PAY_METHODS.indexOf(d.payMethod) < 0) return 'Invalid payment method';
   if (['6', '7', '8', '9', '10'].indexOf(d.grade) < 0) return 'Invalid grade';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.p1Email)) return 'Invalid email';
